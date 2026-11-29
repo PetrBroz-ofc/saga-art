@@ -87,7 +87,7 @@ async function signIn(res, email) {
   const snap = await ref.get();
   const sv = snap.exists ? snap.data().sv || 1 : crypto.randomInt(1, 2 ** 31);
   if (snap.exists) await ref.update({ lastLoginAt: new Date() });
-  else await ref.create({ email, sv, createdAt: new Date(), lastLoginAt: new Date() });
+  else await ref.create({ email, sv, pearls: 0, createdAt: new Date(), lastLoginAt: new Date() });
   const token = jwt.sign({ typ: 'customer', cid: customerId(email), sv }, key(), { ...JWT_OPTS, algorithm: 'HS256', expiresIn: SESSION_TTL_S });
   addCookie(res, SESSION_COOKIE, token, SESSION_TTL_S);
 }
@@ -113,8 +113,15 @@ async function revokeAll(id) {
   const snap = await ref.get();
   if (snap.exists) await ref.update({ sv: (snap.data().sv || 1) + 1 });
 }
-// Zrušení účtu. Objednávky a faktury zůstávají, ty se musí uchovat ze zákona.
-const removeAccount = id => getDb().collection('customers').doc(id).delete();
+// Zrušení účtu i s perličkami. Objednávky a faktury zůstávají, ty se musí uchovat ze zákona.
+async function removeAccount(id) {
+  await require('./_pearls').removeFor(id);
+  await getDb().collection('customers').doc(id).delete();
+}
+const pearlsOf = async id => {
+  const snap = await getDb().collection('customers').doc(id).get();
+  return snap.exists ? Number(snap.data().pearls) || 0 : 0;
+};
 
 // Koupila zákaznice tenhle šperk? (zaplacená nebo odeslaná objednávka s jejím e-mailem)
 async function hasBought(customer, productId) {
@@ -146,5 +153,5 @@ async function ordersFor(email) {
 
 module.exports = {
   mode, publicOn, testers, allowed, createChallenge, dropChallenge, verifyChallenge, signIn, signOut, customerSession,
-  revokeAll, removeAccount, hasBought, ordersFor, SESSION_COOKIE, CHALLENGE_COOKIE, MAX_ATTEMPTS,
+  revokeAll, removeAccount, pearlsOf, hasBought, ordersFor, SESSION_COOKIE, CHALLENGE_COOKIE, MAX_ATTEMPTS,
 };

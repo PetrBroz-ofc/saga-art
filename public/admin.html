@@ -113,6 +113,7 @@
       <button class="side-link" data-action="view" data-arg="faktury"><svg class="i"><use href="#i-doc"/></svg>Faktury</button>
       <button class="side-link" data-action="view" data-arg="slevy"><svg class="i"><use href="#i-tag"/></svg>Slevové kódy</button>
       <button class="side-link" data-action="view" data-arg="recenze"><svg class="i"><use href="#i-star"/></svg>Recenze <b class="side-count" id="navReviewCount" hidden></b></button>
+      <button class="side-link" data-action="view" data-arg="perlicky"><svg class="i"><use href="#i-gem"/></svg>Perličky</button>
       <button class="side-link" data-action="view" data-arg="newsletter"><svg class="i"><use href="#i-mail"/></svg>Newsletter</button>
       <button class="side-link" data-action="view" data-arg="obchod"><svg class="i"><use href="#i-shop"/></svg>Obchod</button>
       <button class="side-link" data-action="view" data-arg="vzhled"><svg class="i"><use href="#i-brush"/></svg>Vzhled webu</button>
@@ -255,6 +256,17 @@
       </header>
       <div class="kpis kpis-3" id="subsKpis"></div>
       <div class="orders" id="subsList"></div>
+    </section>
+
+    <!-- PERLIČKY -->
+    <section class="view" data-view="perlicky" aria-labelledby="hPerl" hidden>
+      <header class="view-head">
+        <div><p class="eyebrow">Zákaznice</p><h1 id="hPerl">Perličky</h1></div>
+        <div class="view-tools"><button class="btn btn-ghost" data-action="plReload">Obnovit</button></div>
+      </header>
+      <p class="muted" style="margin:-6px 0 14px;max-width:640px"><span id="plMode"></span> Za objednávky se perličky zatím samy nepřipisují, přidáváte je tady.</p>
+      <label class="search" style="margin-bottom:14px"><input type="search" id="plSearch" placeholder="Hledat jméno nebo e-mail" aria-label="Hledat jméno nebo e-mail" style="padding-left:16px"></label>
+      <div class="orders" id="plList"></div>
     </section>
 
     <!-- OBCHOD -->
@@ -631,6 +643,7 @@
       <div class="more-list">
         <button data-action="view" data-arg="slevy"><svg class="i"><use href="#i-tag"/></svg>Slevové kódy</button>
         <button data-action="view" data-arg="recenze"><svg class="i"><use href="#i-star"/></svg>Recenze</button>
+        <button data-action="view" data-arg="perlicky"><svg class="i"><use href="#i-gem"/></svg>Perličky</button>
         <button data-action="view" data-arg="newsletter"><svg class="i"><use href="#i-mail"/></svg>Newsletter</button>
         <button data-action="view" data-arg="obchod"><svg class="i"><use href="#i-shop"/></svg>Obchod a e-maily</button>
         <button data-action="view" data-arg="vzhled"><svg class="i"><use href="#i-brush"/></svg>Vzhled webu</button>
@@ -660,5 +673,6 @@
 <script src="/js/admin-theme.js" defer></script>
 <script src="/js/admin-shop.js" defer></script>
 <script src="/js/admin-extra.js" defer></script>
+<script src="/js/admin-pearls.js" defer></script>
 </body>
 </html>

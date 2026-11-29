@@ -265,6 +265,10 @@
     {
       "source": "/api/ucet",
       "destination": "/api/public?r=ucet"
+    },
+    {
+      "source": "/api/pearls",
+      "destination": "/api/admin?r=pearls"
     }
   ]
 }

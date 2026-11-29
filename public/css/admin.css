@@ -744,3 +744,25 @@ a.btn { text-decoration:none; }
 .sale-info { margin:0 0 14px; font-size:.84rem; color:var(--ink-2); }
 .sale-info:empty { display:none; }
 .price-was { color:var(--ink-3); font-weight:400; font-size:.85em; margin-left:6px; }
+/* perličky */
+.pl-item + .pl-item { border-top:1px solid var(--line); }
+.pl-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) auto; gap:14px; align-items:center; width:100%; padding:14px 18px; background:none; border:none; text-align:left; font:inherit; color:inherit; cursor:pointer; }
+.pl-row:hover { background:var(--sand); }
+.pl-who, .pl-count { display:flex; flex-direction:column; min-width:0; }
+.pl-who b, .pl-who small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pl-who small, .pl-count small, .pl-buys { color:var(--ink-3); font-size:.82rem; }
+.pl-count { align-items:flex-end; }
+.pl-count b { font-size:1.35rem; font-weight:500; }
+.pl-detail { padding:16px 18px 20px; border-top:1px dashed var(--line); }
+.pl-edit { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-bottom:8px; }
+.pl-edit .field { width:160px; }
+.pl-edit .pl-note { flex:1; min-width:200px; }
+.pl-btns { display:flex; gap:8px; margin-bottom:16px; }
+.pl-cols { display:grid; grid-template-columns:1.3fr 1fr; gap:24px; }
+.pl-cols h3 { font-size:.9rem; font-weight:500; margin:0 0 6px; }
+.pl-lines { list-style:none; margin:0; padding:0; }
+.pl-lines li { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:.86rem; }
+.pl-lines small { display:block; color:var(--ink-3); font-size:.78rem; }
+.pl-plus { color:var(--ok); white-space:nowrap; }
+.pl-minus { color:var(--bad); white-space:nowrap; }
+@media (max-width:700px) { .pl-row { grid-template-columns:minmax(0,1fr) auto; } .pl-buys { grid-column:1 / -1; order:3; } .pl-cols { grid-template-columns:1fr; } .pl-edit .field, .pl-edit .pl-note { width:100%; min-width:0; flex:none; } }

@@ -1,5 +1,6 @@
 const { noStore, clientIp, fail, guard, limitOrReject } = require('../_utils');
 const C = require('../_customer');
+const P = require('../_pearls');
 const { sendMail, notice } = require('../_mail');
 
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}$/;
@@ -22,7 +23,7 @@ module.exports = async function handler(req, res) {
       if (off) return res.status(200).json({ ...state, user: null });
       const who = await C.customerSession(req);
       if (!who) return res.status(200).json({ ...state, user: null });
-      return res.status(200).json({ ...state, user: { email: who.email }, orders: await C.ordersFor(who.email) });
+      return res.status(200).json({ ...state, user: { email: who.email }, orders: await C.ordersFor(who.email), pearls: await C.pearlsOf(who.id), history: await P.entriesFor(who.id) });
     }
 
     const b = req.body;

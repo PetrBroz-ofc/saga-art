@@ -70,7 +70,17 @@
   }
 
   function showAccount(j) {
-    const parts = [el('h2', 'Moje objednávky'), el('p', 'Přihlášený e-mail: ' + j.user.email)];
+    const parts = [el('p', 'Přihlášený e-mail: ' + j.user.email), el('h2', 'Moje perličky')];
+    parts.push(el('p', Number(j.pearls || 0).toLocaleString('cs-CZ') + ' perliček', 'acc-pearls'));
+    if (j.history && j.history.length) {
+      const list = el('ul');
+      j.history.forEach(h => {
+        const date = h.date ? new Date(h.date).toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague' }) : '';
+        list.appendChild(el('li', date + ' · ' + (h.delta > 0 ? '+' : '−') + Math.abs(h.delta).toLocaleString('cs-CZ') + (h.note ? ' · ' + h.note : '')));
+      });
+      parts.push(list);
+    }
+    parts.push(el('h2', 'Moje objednávky'));
     if (!j.orders.length) parts.push(el('p', 'S tímto e-mailem tu zatím žádná objednávka není.'));
     for (const o of j.orders) {
       const card = el('article', '', 'acc-order');
@@ -97,7 +107,7 @@
     actions.append(
       act('Odhlásit', { action: 'logout' }),
       act('Odhlásit na všech zařízeních', { action: 'logout', all: true }),
-      act('Zrušit účet', { action: 'delete' }, 'Opravdu zrušit účet? Objednávky a faktury zůstanou, ty musím ze zákona uchovat.'));
+      act('Zrušit účet', { action: 'delete' }, 'Opravdu zrušit účet? Přijdete o nasbírané perličky. Objednávky a faktury zůstanou, ty musím ze zákona uchovat.'));
     box.replaceChildren(...parts, actions);
   }
 

@@ -235,6 +235,23 @@
       if (!body.username || !body.password) throw new Error('Špatné jméno nebo heslo');
       return { needCode: true, email: 'i•••o@gmail.com' };
     }
+    if (path.startsWith('/api/pearls')) {
+      const acc = window.__demoPearls ||= [
+        { id: 'a'.repeat(64), email: 'jana.novakova@example.cz', name: 'Jana Nováková', pearls: 1598, orders: 2, spent: 1598, createdAt: '2026-11-20T10:00:00Z', entries: [{ delta: 1598, balance: 1598, note: 'nákup před spuštěním', date: '2026-11-21T10:00:00Z' }] },
+        { id: 'b'.repeat(64), email: 'eva.vesela@example.cz', name: 'Eva Veselá', pearls: 0, orders: 0, spent: 0, createdAt: '2026-11-22T10:00:00Z', entries: [] },
+      ];
+      if (method === 'POST') {
+        const a = acc.find(x => x.id === body.id);
+        if (a.pearls + body.delta < 0) throw new Error('Tolik perliček na účtu není.');
+        a.pearls += body.delta;
+        a.entries.unshift({ delta: body.delta, balance: a.pearls, note: body.note, date: new Date().toISOString() });
+        return { ok: true, pearls: a.pearls };
+      }
+      const id = new URLSearchParams(path.split('?')[1] || '').get('id');
+      if (!id) return { accounts: clone(acc), mode: 'off' };
+      const a = acc.find(x => x.id === id);
+      return { account: clone(a), entries: clone(a.entries), history: a.orders ? [{ number: '2611050002', date: '2026-11-05T10:00:00Z', status: 'Odesláno', total: 1598, lines: [{ name: 'Charlotte náramek', qty: 2, price: 799 }] }] : [] };
+    }
     if (path === '/api/upload-sign') throw new Error('v ukázce se fotky nenahrávají');
 
     if (path === '/api/products') {

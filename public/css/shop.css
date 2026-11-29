@@ -1028,3 +1028,4 @@ s.was { color:var(--ink-3); font-weight:400; font-size:.82em; margin-left:4px; w
 .acc-order { margin:14px 0; padding:16px 18px; border:1px solid var(--line); border-radius:10px; background:var(--paper, #fff); }
 .acc-order ul { margin:10px 0; }
 .acc-order-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; }
+.acc-pearls { font-family:var(--serif); font-size:1.7rem; margin:0 0 10px; }
