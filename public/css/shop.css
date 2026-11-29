@@ -1024,3 +1024,7 @@ s.was { color:var(--ink-3); font-weight:400; font-size:.82em; margin-left:4px; w
 .dev-note { margin:24px 0 8px; padding:18px 20px; border:1px solid #d9b26a; border-left-width:5px; border-radius:8px; background:#fff7e6; color:#4a3a14; }
 .dev-note strong { display:block; font-size:1.1rem; margin-bottom:4px; }
 .dev-note p { margin:0; }
+#account[hidden] { display:none; }
+.acc-order { margin:14px 0; padding:16px 18px; border:1px solid var(--line); border-radius:10px; background:var(--paper, #fff); }
+.acc-order ul { margin:10px 0; }
+.acc-order-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; }

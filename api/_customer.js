@@ -1,15 +1,120 @@
 'use strict';
-// Zákaznické účty zatím nejsou (přijdou spolu s programem perliček). Tohle je místo, kde se pak ověří
-// přihlášená zákaznice. Recenze už s ní počítají: psát je smí jen přihlášená zákaznice, která šperk koupila.
+// Zákaznické účty: přihlášení bez hesla, jen jednorázovým kódem z e-mailu.
 //
-// customerSession(req) → null (nikdo přihlášený) nebo { id, email, firstName, lastName }.
-// Až účty vzniknou, stačí upravit TADY, nic dalšího se v recenzích měnit nemusí.
+// Zapíná se proměnnou ACCOUNTS ve Vercelu:
+//   (prázdné)           účty jsou vypnuté (výchozí stav, dokud jsou ve vývoji)
+//   a@b.cz,c@d.cz       zkušební provoz: přihlásit se můžou jen tyhle adresy
+//   on                  zapnuté pro všechny
+//
+// Zabezpečení: kód je náhodný (6 číslic), platí 10 minut, jde zkusit nejvýš 5× a funguje jen v prohlížeči,
+// který o něj požádal (cookie __Host-). V databázi je jen otisk kódu. Přihlášení drží podepsaná cookie
+// HttpOnly; Secure; SameSite=Strict. Má vlastní klíč odvozený z ADMIN_JWT_SECRET, takže ji nejde použít
+// v administraci ani naopak. Každý požadavek ověří účet v databázi, takže odhlášení všude platí hned.
 
-const { getDb } = require('./_utils');
+const crypto = require('crypto');
+const jwt = require('jsonwebtoken');
+const { getDb, sha256, safeEqual, jwtSecret } = require('./_utils');
 
-async function customerSession(/* req */) {
+const SESSION_COOKIE = '__Host-sa_cust';
+const CHALLENGE_COOKIE = '__Host-sa_cchal';
+const SESSION_TTL_S = 30 * 24 * 60 * 60;
+const CODE_TTL_S = 10 * 60;
+const MAX_ATTEMPTS = 5;
+const JWT_OPTS = { issuer: 'sagaart', audience: 'sagaart-customer' };
+
+const mode = () => String(process.env.ACCOUNTS || '').trim().toLowerCase();
+const publicOn = () => mode() === 'on';
+const testers = () => (publicOn() ? [] : mode().split(',').map(s => s.trim()).filter(s => s.includes('@')));
+const allowed = email => publicOn() || testers().includes(email);
+
+const key = () => crypto.createHmac('sha256', jwtSecret()).update('sagaart-customer-v1').digest();
+const codeHash = (cid, code) => crypto.createHmac('sha256', key()).update(cid + ':' + code).digest('hex');
+const customerId = email => sha256(email);
+
+function readCookie(req, name) {
+  for (const part of String(req.headers.cookie || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+  }
   return null;
 }
+function addCookie(res, name, value, maxAge) {
+  const prev = res.getHeader('Set-Cookie');
+  const list = Array.isArray(prev) ? prev : prev ? [String(prev)] : [];
+  list.push(`${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`);
+  res.setHeader('Set-Cookie', list);
+}
+
+// Založí jednorázový kód. Vrací ho volajícímu, aby ho poslal e-mailem.
+async function createChallenge(res, email) {
+  const cid = crypto.randomBytes(16).toString('hex');
+  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  await getDb().collection('customer_challenges').doc(cid).create({
+    email, codeHash: codeHash(cid, code), attempts: 0, expiresAt: new Date(Date.now() + CODE_TTL_S * 1000),
+  });
+  addCookie(res, CHALLENGE_COOKIE, cid, CODE_TTL_S);
+  return { cid, code };
+}
+const dropChallenge = cid => getDb().collection('customer_challenges').doc(cid).delete();
+
+// Ověří kód. Vrací { email } nebo { error }.
+async function verifyChallenge(req, res, code) {
+  const cid = readCookie(req, CHALLENGE_COOKIE);
+  const gone = { error: 'Kód už neplatí. Nechte si poslat nový.' };
+  if (!cid || !/^[a-f0-9]{32}$/.test(cid)) return gone;
+  const db = getDb();
+  const ref = db.collection('customer_challenges').doc(cid);
+  const out = await db.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return gone;
+    const c = snap.data();
+    if (c.expiresAt.getTime() < Date.now() || c.attempts >= MAX_ATTEMPTS || !allowed(c.email)) { tx.delete(ref); return gone; }
+    if (!safeEqual(codeHash(cid, String(code)), c.codeHash)) {
+      const attempts = c.attempts + 1;
+      if (attempts >= MAX_ATTEMPTS) { tx.delete(ref); return { error: 'Moc chybných pokusů. Nechte si poslat nový kód.' }; }
+      tx.update(ref, { attempts });
+      return { error: 'Kód nesouhlasí. Zkontrolujte ho prosím.' };
+    }
+    tx.delete(ref); // kód jde použít jen jednou
+    return { email: c.email };
+  });
+  if (out.email) addCookie(res, CHALLENGE_COOKIE, '', 0);
+  return out;
+}
+
+async function signIn(res, email) {
+  const ref = getDb().collection('customers').doc(customerId(email));
+  const snap = await ref.get();
+  const sv = snap.exists ? snap.data().sv || 1 : crypto.randomInt(1, 2 ** 31);
+  if (snap.exists) await ref.update({ lastLoginAt: new Date() });
+  else await ref.create({ email, sv, createdAt: new Date(), lastLoginAt: new Date() });
+  const token = jwt.sign({ typ: 'customer', cid: customerId(email), sv }, key(), { ...JWT_OPTS, algorithm: 'HS256', expiresIn: SESSION_TTL_S });
+  addCookie(res, SESSION_COOKIE, token, SESSION_TTL_S);
+}
+const signOut = res => addCookie(res, SESSION_COOKIE, '', 0);
+
+// Přihlášená zákaznice nebo zákazník: { id, email } nebo null.
+async function customerSession(req) {
+  const token = readCookie(req, SESSION_COOKIE);
+  if (!token) return null;
+  let p;
+  try { p = jwt.verify(token, key(), { ...JWT_OPTS, algorithms: ['HS256'] }); } catch { return null; }
+  if (p.typ !== 'customer' || !/^[a-f0-9]{64}$/.test(String(p.cid))) return null;
+  const snap = await getDb().collection('customers').doc(p.cid).get();
+  if (!snap.exists) return null;
+  const c = snap.data();
+  if (c.sv !== p.sv || !allowed(c.email)) return null;
+  return { id: p.cid, email: c.email };
+}
+
+// Odhlášení ze všech zařízení
+async function revokeAll(id) {
+  const ref = getDb().collection('customers').doc(id);
+  const snap = await ref.get();
+  if (snap.exists) await ref.update({ sv: (snap.data().sv || 1) + 1 });
+}
+// Zrušení účtu. Objednávky a faktury zůstávají, ty se musí uchovat ze zákona.
+const removeAccount = id => getDb().collection('customers').doc(id).delete();
 
 // Koupila zákaznice tenhle šperk? (zaplacená nebo odeslaná objednávka s jejím e-mailem)
 async function hasBought(customer, productId) {
@@ -21,4 +126,25 @@ async function hasBought(customer, productId) {
   });
 }
 
-module.exports = { customerSession, hasBought };
+// Objednávky přihlášeného (jen to, co potřebuje vidět). Nedokončené platby kartou se neukazují.
+const STATUS = {
+  awaiting_transfer: 'Čeká na platbu převodem', amount_mismatch: 'Platba se kontroluje', paid: 'Zaplaceno, chystám k odeslání',
+  shipped: 'Odesláno', cancelled: 'Zrušeno',
+};
+async function ordersFor(email) {
+  const snap = await getDb().collection('orders').where('customer', '==', { email }).get();
+  return snap.docs
+    .map(d => ({ id: d.id, ...d.data() }))
+    .filter(o => Object.prototype.hasOwnProperty.call(STATUS, o.status) && o.customer?.email === email)
+    .sort((a, b) => (b.createdAt?.getTime?.() || 0) - (a.createdAt?.getTime?.() || 0))
+    .slice(0, 50)
+    .map(o => ({
+      number: String(o.number || o.id), date: o.createdAt?.toISOString?.() || '', status: STATUS[o.status], total: Number(o.total) || 0,
+      lines: (Array.isArray(o.lines) ? o.lines : []).map(l => ({ name: String(l.name || ''), qty: Number(l.qty) || 0, price: Number(l.price) || 0 })),
+    }));
+}
+
+module.exports = {
+  mode, publicOn, testers, allowed, createChallenge, dropChallenge, verifyChallenge, signIn, signOut, customerSession,
+  revokeAll, removeAccount, hasBought, ordersFor, SESSION_COOKIE, CHALLENGE_COOKIE, MAX_ATTEMPTS,
+};

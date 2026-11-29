@@ -3,7 +3,7 @@ const { getDb, noStore, requireAdmin } = require('../_utils');
 // GET /api/backup — záloha dat obchodu jako jeden soubor JSON (jen čtení, jen přihlášená správa).
 // Obsahuje šperky, objednávky, faktury, poukazy, kupóny, recenze, odběratele, odstoupení a nastavení.
 // Fotky (kolekce media), přihlašovací zařízení, kódy a hesla v záloze nejsou.
-const COLLECTIONS = ['products', 'orders', 'invoices', 'vouchers', 'coupons', 'reviews', 'newsletter', 'withdrawals', 'settings'];
+const COLLECTIONS = ['products', 'orders', 'invoices', 'vouchers', 'coupons', 'reviews', 'newsletter', 'withdrawals', 'customers', 'settings'];
 const SKIP = new Set(['settings/client_account']);
 
 module.exports = async function handler(req, res) {

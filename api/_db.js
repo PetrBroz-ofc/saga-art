@@ -197,7 +197,7 @@ function makeDb(pool) {
     await init();
     await pool.query(
       `DELETE FROM docs WHERE (col = 'rate_limits' AND (data->>'resetAt')::bigint < $1)
-         OR (col = 'admin_challenges' AND (data->'expiresAt'->>'$d')::timestamptz < now())`,
+         OR (col IN ('admin_challenges', 'customer_challenges') AND (data->'expiresAt'->>'$d')::timestamptz < now())`,
       [Date.now()],
     );
   };
