@@ -7,7 +7,7 @@ const { sendMail, notice } = require('../_mail');
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}$/;
 const SENT = 'Poslala jsem ho na váš e-mail, podívejte se i do spamu. Platí 10 minut.';
 
-// Zákaznický účet (zatím ve vývoji, zapíná se proměnnou ACCOUNTS, viz _customer.js).
+// Zákaznický účet (zapíná se proměnnou ACCOUNTS, viz _customer.js).
 // GET  /api/ucet                                  stav, přihlášený e-mail a jeho objednávky
 // POST /api/ucet { action: 'register', email, password, jmeno, prijmeni, telefon, ulice?, mesto?, psc?, zeme }
 // POST /api/ucet { action: 'login', email, password }
@@ -47,7 +47,7 @@ module.exports = async function handler(req, res) {
       C.signOut(res);
       return res.status(200).json({ ok: true });
     }
-    if (off) return fail(res, 403, 'Zákaznické účty jsou ve vývoji, zatím nefungují.');
+    if (off) return fail(res, 403, 'Přihlášení zatím není spuštěné.');
 
     // přihlášení heslem
     if (b.action === 'login') {

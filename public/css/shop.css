@@ -1014,16 +1014,12 @@ s.was { color:var(--ink-3); font-weight:400; font-size:.82em; margin-left:4px; w
 .product-badge.is-sale { background:#a8324a; color:#fff; }
 .sale-pct { display:inline-block; vertical-align:middle; margin-left:6px; padding:3px 8px; border-radius:4px; background:#a8324a; color:#fff; font-family:var(--sans); font-size:.8rem; font-weight:500; }
 .sale-note { margin:-12px 0 18px; font-size:.82rem; color:var(--ink-3); }
-/* zákaznický účet (zatím ve vývoji) */
+/* zákaznický účet */
 .nav-account { display:inline-flex; align-items:center; gap:8px; margin-left:auto; margin-right:22px; color:var(--ink); text-decoration:none; font-size:.95rem; line-height:1.15; }
 .nav-account span { display:flex; flex-direction:column; }
 .nav-account small { font-size:.7rem; color:var(--ink-3); }
 .nav-account .icon { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; }
 @media (max-width:1180px) { .nav-account { display:none; } }
-.dev-tag { font-size:.5em; color:var(--ink-3); vertical-align:middle; margin-left:6px; white-space:nowrap; }
-.dev-note { margin:24px 0 8px; padding:18px 20px; border:1px solid #d9b26a; border-left-width:5px; border-radius:8px; background:#fff7e6; color:#4a3a14; }
-.dev-note strong { display:block; font-size:1.1rem; margin-bottom:4px; }
-.dev-note p { margin:0; }
 #account[hidden] { display:none; }
 .acc-order { margin:14px 0; padding:16px 18px; border:1px solid var(--line); border-radius:10px; background:var(--paper, #fff); }
 .acc-order ul { margin:10px 0; }

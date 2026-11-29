@@ -38,7 +38,7 @@
     const box = el('plList');
     if (!box) return;
     el('plMode').textContent = S.mode === 'on' ? 'Účty jsou zapnuté pro všechny.'
-      : S.mode === 'test' ? 'Zkušební provoz: přihlásit se můžou jen vybrané e-maily.' : 'Účty jsou zatím vypnuté, na webu je u nich „ve vývoji“.';
+      : S.mode === 'test' ? 'Zkušební provoz: přihlásit se můžou jen vybrané e-maily.' : 'Přihlašování pro zákazníky je vypnuté.';
     if (!S.loaded) { box.innerHTML = '<div class="skel" style="height:200px;border-radius:0"></div>'; return; }
     const q = norm(S.q);
     const list = S.list.filter(a => !q || norm(a.name + ' ' + a.email).includes(q));

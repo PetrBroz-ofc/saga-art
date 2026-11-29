@@ -4,7 +4,7 @@
 // na cizí adresu a vidět cizí objednávky.
 //
 // Zapíná se proměnnou ACCOUNTS ve Vercelu:
-//   (prázdné)           účty jsou vypnuté (výchozí stav, dokud jsou ve vývoji)
+//   (prázdné)           účty jsou vypnuté (výchozí stav)
 //   a@b.cz,c@d.cz       zkušební provoz: přihlásit se můžou jen tyhle adresy
 //   on                  zapnuté pro všechny
 //

@@ -324,11 +324,10 @@
         section('Poslední objednávka', j.orders.length ? orderCard(j.orders[0], j.products) : empty('Zatím žádná objednávka', 'Objednávky zadané na ' + j.user.email + ' se ukážou tady.', 'Vybrat šperky'),
           j.orders.length > 1 ? button('Všechny objednávky', 'acc-textbtn', () => open('objednavky')) : null),
         section('Oblíbené', wishGrid(j, 4, redraw), j.wishlist.length > 4 ? button('Všechny oblíbené', 'acc-textbtn', () => open('oblibene')) : null),
-        el('aside', 'acc-reward', el('span', 'acc-card-pearl'), el('div', '', el('h2', '', 'Odměny za perličky'), el('p', '', 'Odměny teprve připravuji. Za kolik perliček bude jaká, zveřejním při spuštění.'))),
       ],
       objednavky: () => [section('Moje objednávky', j.orders.length ? el('div', 'acc-orders', j.orders.map(o => orderCard(o, j.products))) : empty('Zatím žádná objednávka', 'Objednávky zadané na ' + j.user.email + ' se ukážou tady.', 'Vybrat šperky'))],
       oblibene: () => [section('Oblíbené šperky', wishGrid(j, 0, redraw))],
-      perlicky: () => [section('Historie perliček', ledger(j)), el('p', 'acc-small', 'Za objednávky se perličky zatím samy nepřipisují.')],
+      perlicky: () => [section('Historie perliček', ledger(j))],
       ucet: () => {
         const act = (text, body, ask, cls) => button(text, cls || 'acc-ghost', async e => {
           if (ask && !window.confirm(ask)) return;
@@ -420,13 +419,6 @@
       if (!visible) { box.hidden = true; if (teaser) teaser.hidden = false; return; }
       box.hidden = false;
       if (teaser) teaser.hidden = true;
-      // rámeček nahoře musí říkat pravdu i ve chvíli, kdy už přihlášení běží
-      const note = document.querySelector('.dev-note');
-      if (note) {
-        note.classList.add('is-small');
-        note.querySelector('strong').textContent = j.enabled ? 'Ve vývoji. Perličky se zatím samy nepřipisují.' : 'Zkušební provoz. Veřejnosti se neukazuje.';
-        note.querySelector('p').textContent = j.enabled ? '' : 'Perličky se za nákupy zatím samy nepřipisují.';
-      }
       if (!j.user) { store.del('sa_acc'); showLogin(); return; }
       j.orders = j.orders || []; j.history = j.history || []; j.wishlist = j.wishlist || []; j.products = j.products || {};
       try { await syncWishlist(j); } catch {}
