@@ -4,7 +4,7 @@ const P = require('../_pearls');
 const { sendMail, notice } = require('../_mail');
 
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}$/;
-const SENT = 'Pokud se tahle adresa může přihlásit, poslala jsem na ni kód. Platí 10 minut.';
+const SENT = 'Poslala jsem ho na váš e-mail, podívejte se i do spamu. Platí 10 minut.';
 
 // Zákaznický účet (zatím ve vývoji, zapíná se proměnnou ACCOUNTS, viz _customer.js).
 // GET  /api/ucet                                  stav, přihlášený e-mail a jeho objednávky

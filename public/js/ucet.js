@@ -65,7 +65,10 @@
       await api({ action: 'verify', code: input.value });
       await load();
     }, l, button('Přihlásit', 'submit'), back);
-    box.replaceChildren(el('h2', 'Zadejte kód'), el('p', info || ''), f);
+    const sent = el('div', '', 'sent-note');
+    sent.setAttribute('role', 'status');
+    sent.append(el('strong', '✓ Kód odeslán'), el('span', info || 'Zkontrolujte e-mail, i složku se spamem. Kód platí 10 minut.'));
+    box.replaceChildren(el('h2', 'Zadejte kód'), sent, f);
     input.focus();
   }
 

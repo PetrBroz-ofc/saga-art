@@ -1029,3 +1029,5 @@ s.was { color:var(--ink-3); font-weight:400; font-size:.82em; margin-left:4px; w
 .acc-order ul { margin:10px 0; }
 .acc-order-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; }
 .acc-pearls { font-family:var(--serif); font-size:1.7rem; margin:0 0 10px; }
+.sent-note { margin:0 0 18px; padding:14px 18px; border:1px solid #8fc79f; border-left-width:5px; border-radius:8px; background:#ecf7ee; color:#1f5c33; }
+.sent-note strong { display:block; font-size:1.1rem; margin-bottom:3px; }
