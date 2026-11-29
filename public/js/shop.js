@@ -345,6 +345,10 @@ function toggleWish(id, btn) {
   wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id];
   save('sa_wish', wishlist);
   const on = wishlist.includes(id);
+  if (load('sa_acc', false) === true) {
+    fetch('/api/ucet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'wish', productId: id, on }) })
+      .then(r => { if (r.status === 401 || r.status === 403) save('sa_acc', false); }).catch(() => {});
+  }
   btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on);
 }
 

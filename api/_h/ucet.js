@@ -12,6 +12,8 @@ const SENT = 'Poslala jsem ho na váš e-mail, podívejte se i do spamu. Platí 
 // POST /api/ucet { action: 'verify', code }       přihlásit kódem
 // POST /api/ucet { action: 'logout', all? }       odhlásit (případně všude)
 // POST /api/ucet { action: 'delete' }             zrušit účet
+// POST /api/ucet { action: 'wish', productId, on } přidat nebo odebrat oblíbený šperk
+// POST /api/ucet { action: 'wishmerge', ids }     jednou sloučit oblíbené z prohlížeče s účtem
 module.exports = async function handler(req, res) {
   noStore(res);
   if (!guard(req, res, ['GET', 'POST'])) return;
@@ -23,7 +25,9 @@ module.exports = async function handler(req, res) {
       if (off) return res.status(200).json({ ...state, user: null });
       const who = await C.customerSession(req);
       if (!who) return res.status(200).json({ ...state, user: null });
-      return res.status(200).json({ ...state, user: { email: who.email }, orders: await C.ordersFor(who.email), pearls: await C.pearlsOf(who.id), history: await P.entriesFor(who.id) });
+      const [orders, pearls, history, me, name] = await Promise.all([C.ordersFor(who.email), C.pearlsOf(who.id), P.entriesFor(who.id), C.profile(who.id), C.nameFor(who.email)]);
+      const products = await C.productCards([...me.wishlist, ...orders.flatMap(o => o.lines.map(l => l.id))]);
+      return res.status(200).json({ ...state, user: { email: who.email, name, since: me.since }, orders, pearls, history, wishlist: me.wishlist, products });
     }
 
     const b = req.body;
@@ -64,6 +68,17 @@ module.exports = async function handler(req, res) {
       if (out.error) return fail(res, 400, out.error);
       await C.signIn(res, out.email);
       return res.status(200).json({ ok: true });
+    }
+
+    if (b.action === 'wish' || b.action === 'wishmerge') {
+      const who = await C.customerSession(req);
+      if (!who) return fail(res, 401, 'Nejste přihlášeni.');
+      if (!(await limitOrReject(res, 'cust_wish', who.id, 300, 60 * 60 * 1000))) return;
+      if (b.action === 'wish') {
+        if (!C.cleanIds([b.productId]).length || typeof b.on !== 'boolean') return fail(res, 400, 'Neplatný šperk');
+        return res.status(200).json({ ok: true, wishlist: await C.changeWishlist(who.id, list => (b.on ? [...list, b.productId] : list.filter(x => x !== b.productId))) });
+      }
+      return res.status(200).json({ ok: true, wishlist: await C.changeWishlist(who.id, list => [...list, ...C.cleanIds(b.ids)]) });
     }
 
     if (b.action === 'delete') {

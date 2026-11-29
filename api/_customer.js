@@ -147,11 +147,61 @@ async function ordersFor(email) {
     .slice(0, 50)
     .map(o => ({
       number: String(o.number || o.id), date: o.createdAt?.toISOString?.() || '', status: STATUS[o.status], total: Number(o.total) || 0,
-      lines: (Array.isArray(o.lines) ? o.lines : []).map(l => ({ name: String(l.name || ''), qty: Number(l.qty) || 0, price: Number(l.price) || 0 })),
+      // kolik kroků je hotovo: 1 přijato, 2 zaplaceno, 3 odesláno, 0 zrušeno
+      step: o.status === 'shipped' ? 3 : o.status === 'paid' ? 2 : o.status === 'cancelled' ? 0 : 1,
+      lines: (Array.isArray(o.lines) ? o.lines : []).map(l => ({ id: String(l.id || ''), name: String(l.name || ''), qty: Number(l.qty) || 0, price: Number(l.price) || 0 })),
     }));
+}
+
+// Jméno z poslední objednávky se stejným e-mailem
+async function nameFor(email) {
+  const snap = await getDb().collection('orders').where('customer', '==', { email }).get();
+  const named = snap.docs.map(d => d.data())
+    .filter(o => o.customer?.email === email && o.customer?.jmeno)
+    .sort((a, b) => (b.createdAt?.getTime?.() || 0) - (a.createdAt?.getTime?.() || 0))[0];
+  return named ? `${named.customer.jmeno} ${named.customer.prijmeni || ''}`.trim() : '';
+}
+
+// ── Oblíbené šperky (uložené u účtu, aby byly na všech zařízeních) ──
+const PRODUCT_ID = /^[A-Za-z0-9_-]{1,128}$/;
+const MAX_WISH = 100;
+const cleanIds = list => [...new Set((Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && PRODUCT_ID.test(x) && !x.startsWith('voucher-')))].slice(0, MAX_WISH);
+
+// change(starý seznam) → nový seznam; v transakci, ať se souběžné změny nepřepíšou
+async function changeWishlist(id, change) {
+  const db = getDb();
+  const ref = db.collection('customers').doc(id);
+  return db.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return [];
+    const next = cleanIds(change(cleanIds(snap.data().wishlist)));
+    tx.update(ref, { wishlist: next });
+    return next;
+  });
+}
+const profile = async id => {
+  const snap = await getDb().collection('customers').doc(id).get();
+  const c = snap.exists ? snap.data() : {};
+  return { since: c.createdAt?.toISOString?.() || '', wishlist: cleanIds(c.wishlist) };
+};
+
+// Údaje o špercích pro fotky u objednávek a oblíbených (jen to, co je i v e-shopu)
+async function productCards(ids) {
+  const wanted = cleanIds(ids).slice(0, 150);
+  if (!wanted.length) return {};
+  const db = getDb();
+  const snaps = await db.getAll(...wanted.map(i => db.collection('products').doc(i)));
+  const Price = require('./_price');
+  const out = {};
+  snaps.forEach(s => {
+    if (!s.exists) return;
+    const p = s.data(), cost = Price.shown(p);
+    out[s.id] = { name: String(p.name || ''), collection: String(p.collection || ''), img: String((Array.isArray(p.imgs) && p.imgs[0]) || ''), price: cost.price, was: cost.was, inStock: p.inStock !== false };
+  });
+  return out;
 }
 
 module.exports = {
   mode, publicOn, testers, allowed, createChallenge, dropChallenge, verifyChallenge, signIn, signOut, customerSession,
-  revokeAll, removeAccount, pearlsOf, hasBought, ordersFor, SESSION_COOKIE, CHALLENGE_COOKIE, MAX_ATTEMPTS,
+  revokeAll, removeAccount, nameFor, changeWishlist, profile, productCards, cleanIds, pearlsOf, hasBought, ordersFor, SESSION_COOKIE, CHALLENGE_COOKIE, MAX_ATTEMPTS,
 };

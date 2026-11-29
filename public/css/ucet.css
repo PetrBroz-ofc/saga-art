@@ -1,0 +1,190 @@
+/* Můj účet (/ucet). Styl vychází ze vzorů na 21st.dev (věrnostní karta, průběh objednávky), přepsáno do čistého CSS. */
+.acc { max-width:1120px; margin:0 auto; padding:8px 24px 72px; }
+.acc [hidden], .acc[hidden], #teaser[hidden], #account[hidden] { display:none; }
+.acc h1, .acc h2, .acc h3 { font-family:var(--serif); font-weight:400; color:var(--ink); }
+.acc-small { font-size:.9rem; color:var(--ink-3); line-height:1.7; }
+.acc .dev-note { margin:8px 0 28px; }
+.acc .dev-note.is-small { padding:10px 16px; font-size:.9rem; }
+.acc .dev-note.is-small strong { font-size:.95rem; margin:0; }
+.acc .dev-note.is-small p:empty { display:none; }
+.acc-rise { animation:acc-rise .7s cubic-bezier(.16,1,.3,1) both; }
+@keyframes acc-rise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+.acc a.acc-cta, .acc a.btn-primary { display:inline-block; text-decoration:none; color:var(--on-accent, #fff); }
+
+/* ── ukázka před spuštěním ── */
+.acc-teaser { display:grid; grid-template-columns:1.05fr 1fr; gap:56px; align-items:center; padding:16px 0 24px; }
+.acc-teaser h1 { font-size:clamp(2.4rem, 5vw, 3.8rem); line-height:1.08; margin:0 0 18px; }
+.acc-teaser-text > p { font-size:1.1rem; line-height:1.75; color:var(--ink-2); }
+.acc-teaser ul { list-style:none; padding:0; margin:22px 0; }
+.acc-teaser li { position:relative; padding:11px 0 11px 30px; border-bottom:1px solid var(--line); line-height:1.6; }
+.acc-teaser li::before { content:''; position:absolute; left:2px; top:17px; width:13px; height:13px; border-radius:50%; background:radial-gradient(circle at 34% 30%, #fff 0 12%, #f3ece8 38%, #cdbdd2 100%); box-shadow:0 2px 4px rgba(62,58,82,.25); }
+.acc-teaser-photos { position:relative; margin:0; min-height:480px; }
+.acc-teaser-photos img { position:absolute; object-fit:cover; border-radius:18px; box-shadow:0 36px 60px -30px rgba(52,40,76,.55); }
+.acc-teaser-photos img:first-child { width:66%; height:420px; top:0; right:0; }
+.acc-teaser-photos img:last-child { width:50%; height:300px; left:0; bottom:0; border:8px solid var(--bg); }
+
+/* ── přihlášení ── */
+.acc-auth { display:grid; grid-template-columns:1fr 1.1fr; max-width:940px; margin:12px auto; border-radius:24px; overflow:hidden; background:var(--paper, #fff); border:1px solid var(--line); box-shadow:0 40px 80px -48px rgba(52,40,76,.5); }
+.acc-auth-photo { margin:0; min-height:460px; position:relative; }
+.acc-auth-photo .acc-pic { position:absolute; inset:0; border-radius:0; }
+.acc-auth-card { padding:52px 48px; align-self:center; }
+.acc-auth-card h1 { font-size:2.5rem; margin:0 0 12px; }
+.acc-lead { font-size:1.02rem; line-height:1.7; color:var(--ink-2); margin:0 0 24px; }
+.acc-form { display:grid; gap:14px; }
+.acc-field { display:grid; gap:7px; font-size:.95rem; color:var(--ink-2); }
+.acc-field input { font:inherit; font-size:1.1rem; padding:15px 16px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); width:100%; box-sizing:border-box; transition:border-color .2s, box-shadow .2s; }
+.acc-field input:focus { outline:none; border-color:var(--accent-dk); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent-dk) 16%, transparent); }
+.acc-field input.acc-code { font-size:1.9rem; letter-spacing:.42em; text-align:center; font-variant-numeric:tabular-nums; }
+.acc-form .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+.acc-wide { width:100%; border:none; cursor:pointer; padding:16px; font-size:1rem; border-radius:12px; }
+.acc-textbtn { background:none; border:none; padding:8px 0; font:inherit; font-size:.95rem; color:var(--accent-dk); text-decoration:underline; text-underline-offset:4px; cursor:pointer; justify-self:center; }
+a.acc-textbtn { display:inline-block; }
+.acc-red { color:#a8324a; justify-self:start; }
+
+/* ── hlavička účtu a karta s perličkami ── */
+.acc-hero { display:grid; grid-template-columns:1.1fr minmax(320px, 440px); gap:40px; align-items:center; margin:8px 0 36px; }
+.acc-welcome h1 { font-size:clamp(2.3rem, 4.6vw, 3.4rem); line-height:1.1; margin:0 0 10px; }
+.acc-welcome h1 em { color:var(--accent-dk); }
+.acc-welcome > p { font-size:1.08rem; color:var(--ink-2); margin:0 0 24px; line-height:1.65; }
+.acc-stats { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+.acc-stat { display:flex; flex-direction:column; gap:4px; text-align:left; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--paper, #fff); font:inherit; color:inherit; cursor:pointer; transition:transform .3s cubic-bezier(.16,1,.3,1), border-color .3s, box-shadow .3s; }
+.acc-stat:hover { transform:translateY(-3px); border-color:var(--accent); box-shadow:0 18px 30px -22px rgba(52,40,76,.55); }
+.acc-stat b { font-family:var(--serif); font-weight:400; font-size:1.65rem; white-space:nowrap; }
+.acc-stat span { font-size:.84rem; color:var(--ink-3); line-height:1.4; }
+
+.acc-card { --rx:0deg; --ry:0deg; --gx:72%; --gy:18%; position:relative; isolation:isolate; overflow:hidden; aspect-ratio:1.55; display:flex; flex-direction:column; justify-content:space-between; padding:24px 26px; border-radius:22px; color:#f8f3fc;
+  background:radial-gradient(120% 120% at 100% 0%, #8f6fb0 0%, transparent 55%), radial-gradient(90% 110% at 0% 100%, #5f7fa0 0%, transparent 60%), linear-gradient(140deg, #4a3d68, #2a2440 70%);
+  box-shadow:0 40px 60px -34px rgba(42,32,70,.75), inset 0 0 0 1px rgba(255,255,255,.14); transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .25s ease-out; }
+.acc-card::before { content:''; position:absolute; inset:0; z-index:-1; background:radial-gradient(340px circle at var(--gx) var(--gy), rgba(255,244,250,.34), transparent 55%); }
+.acc-card::after { content:''; position:absolute; inset:-60% -20%; z-index:-1; background:linear-gradient(105deg, transparent 42%, rgba(255,255,255,.14) 50%, transparent 58%); animation:acc-sheen 7s ease-in-out infinite; }
+@keyframes acc-sheen { 0%,55% { transform:translateX(-60%); } 85%,100% { transform:translateX(60%); } }
+.acc-card-top, .acc-card-bottom { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.acc-card-brand { font-family:var(--serif); font-size:1.35rem; }
+.acc-card-brand em { color:#e4d2f4; }
+.acc-card-pearl { flex:0 0 auto; width:38px; height:38px; border-radius:50%; background:radial-gradient(circle at 33% 28%, #fff 0 9%, #fbf5ef 26%, #e7d6e4 52%, #b7a8cc 78%, #8d84ab 100%); box-shadow:0 8px 16px -6px rgba(10,6,24,.7), inset -3px -4px 8px rgba(110,90,140,.35); }
+.acc-card-mid { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.acc-card-count { font-family:var(--serif); font-weight:400; font-size:clamp(2.8rem, 6vw, 4rem); line-height:1; font-variant-numeric:tabular-nums; }
+.acc-card-mid span { font-size:1.05rem; color:#ddd0ee; }
+.acc-strand { display:flex; justify-content:space-between; align-items:flex-start; height:22px; }
+.acc-strand i { --x:calc((var(--i) - 7) / 7); width:10px; height:10px; border-radius:50%; transform:translateY(calc((1 - var(--x) * var(--x)) * 12px)); background:radial-gradient(circle at 34% 30%, #fff 0 14%, #f1e8ee 42%, #bcaccb 100%); box-shadow:0 2px 4px rgba(10,6,24,.5); }
+.acc-card-bottom { font-size:.85rem; color:#d9cdea; }
+.acc-card-bottom span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.acc-card-bottom span:last-child { white-space:nowrap; }
+
+/* ── záložky ── */
+.acc-tabs { display:flex; gap:6px; overflow-x:auto; padding:6px; margin:0 0 28px; border:1px solid var(--line); border-radius:999px; background:var(--paper, #fff); position:sticky; top:10px; z-index:5; scrollbar-width:none; }
+.acc-tabs::-webkit-scrollbar { display:none; }
+.acc-tabs button { flex:1 0 auto; min-height:44px; padding:0 20px; border:none; border-radius:999px; background:none; font:inherit; font-size:.98rem; color:var(--ink-2); cursor:pointer; transition:background .25s, color .25s; }
+.acc-tabs button:hover { background:var(--lilac); }
+.acc-tabs button.is-on { background:var(--ink); color:#fff; }
+
+.acc-section { margin:0 0 40px; }
+.acc-section-head { display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+.acc-section h2, .acc-reward h2 { font-size:1.75rem; margin:0; }
+
+/* ── objednávky ── */
+.acc-orders { display:grid; gap:18px; }
+.acc .acc-order { margin:0; padding:24px 26px; border:1px solid var(--line); border-radius:20px; background:var(--paper, #fff); display:block; }
+.acc .acc-order-head { margin:0 0 20px; }
+.acc-order-head h3 { margin:0; font-size:1.3rem; }
+.acc-order-head small { color:var(--ink-3); font-size:.9rem; }
+.acc-steps { display:grid; grid-template-columns:repeat(3,1fr); list-style:none; padding:0; margin:0 0 20px; }
+.acc .acc-steps li { position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; margin:0; font-size:.88rem; color:var(--ink-3); }
+.acc-steps li::before { content:''; position:absolute; top:14px; right:50%; width:100%; height:2px; background:var(--line); }
+.acc-steps li:first-child::before { display:none; }
+.acc-steps li.is-done::before { background:var(--accent-dk); }
+.acc-dot { position:relative; z-index:1; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:var(--paper, #fff); border:2px solid var(--line); box-sizing:border-box; }
+.acc-steps li.is-done { color:var(--ink); }
+.acc-steps li.is-done .acc-dot { background:var(--accent-dk); border-color:var(--accent-dk); }
+.acc-steps li.is-next .acc-dot { border-color:var(--accent-dk); animation:acc-pulse 2s ease-in-out infinite; }
+@keyframes acc-pulse { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--accent-dk) 35%, transparent); } 50% { box-shadow:0 0 0 7px transparent; } }
+.acc-dot svg { width:16px; height:16px; fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.acc-cancelled { margin:0 0 16px; padding:10px 14px; border-radius:10px; background:#f8ecee; color:#8a2f41; font-size:.92rem; }
+.acc-items { list-style:none; padding:0; margin:0; }
+.acc .acc-items li { display:flex; align-items:center; gap:14px; margin:0; padding:12px 0; border-top:1px solid var(--line); }
+.acc-pic { display:block; overflow:hidden; background:var(--lilac); }
+.acc-pic img { display:block; width:100%; height:100%; object-fit:cover; }
+.acc-pic.is-empty { background:radial-gradient(circle at 50% 50%, #fff 0 8%, #e8e0ee 22%, var(--lilac) 23%); }
+.acc-thumb { flex:0 0 64px; width:64px; height:64px; border-radius:12px; }
+.acc-item-name { display:flex; flex-direction:column; gap:3px; min-width:0; line-height:1.45; }
+.acc-item-name small { color:var(--ink-3); }
+.acc-order-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; padding-top:14px; border-top:1px solid var(--line); }
+.acc-order-foot strong { font-size:1.1rem; font-weight:500; }
+
+/* ── oblíbené ── */
+.acc-wish { display:grid; grid-template-columns:repeat(auto-fill, minmax(215px, 1fr)); gap:22px; }
+.acc-product { display:flex; flex-direction:column; gap:5px; animation:acc-rise .6s cubic-bezier(.16,1,.3,1) var(--d, 0ms) both; }
+.acc-product-photo { position:relative; aspect-ratio:4/5; border-radius:18px; overflow:hidden; margin-bottom:8px; }
+.acc-product-photo .acc-pic { width:100%; height:100%; }
+.acc-product-photo img { transition:transform 1s cubic-bezier(.16,1,.3,1); }
+.acc-product:hover .acc-product-photo img { transform:scale(1.05); }
+.acc-product.is-sold img { filter:grayscale(.7); opacity:.75; }
+.acc-heart { position:absolute; top:10px; right:10px; width:44px; height:44px; border-radius:50%; border:none; background:rgba(255,255,255,.92); display:grid; place-items:center; cursor:pointer; transition:transform .2s; }
+.acc-heart:hover { transform:scale(1.1); }
+.acc-heart svg { width:22px; height:22px; fill:#a8324a; stroke:#a8324a; stroke-width:1.5; }
+.acc-sold { position:absolute; left:10px; bottom:10px; padding:5px 11px; border-radius:999px; background:rgba(42,36,64,.9); color:#fff; font-size:.82rem; }
+.acc-product small { color:var(--ink-3); font-size:.82rem; }
+.acc-product h3 { margin:0; font-size:1.18rem; line-height:1.3; }
+.acc-price { margin:0; font-weight:500; }
+.acc-price.is-sale { color:#a8324a; }
+.acc-price s { margin-left:8px; color:var(--ink-3); font-weight:400; font-size:.86em; }
+.acc a.acc-buy { align-self:flex-start; margin-top:4px; padding:10px 18px; border:1px solid var(--line); border-radius:999px; text-decoration:none; color:var(--ink); font-size:.9rem; transition:background .25s, color .25s, border-color .25s; }
+.acc a.acc-buy:hover { background:var(--ink); border-color:var(--ink); color:#fff; }
+
+/* ── perličky, odměny, účet ── */
+.acc-ledger { list-style:none; padding:0 22px; margin:0; border:1px solid var(--line); border-radius:20px; background:var(--paper, #fff); }
+.acc .acc-ledger li { display:flex; align-items:center; gap:14px; margin:0; padding:16px 0; }
+.acc .acc-ledger li + li { border-top:1px solid var(--line); }
+.acc-ledger-dot { flex:0 0 18px; height:18px; border-radius:50%; background:radial-gradient(circle at 34% 30%, #fff 0 14%, #efe5ee 40%, #b3a2c4 100%); box-shadow:0 3px 6px -2px rgba(52,40,76,.5); }
+.acc-ledger-text { flex:1; display:flex; flex-direction:column; min-width:0; line-height:1.45; overflow-wrap:anywhere; }
+.acc-ledger-text strong { font-weight:500; }
+.acc-ledger-text small { color:var(--ink-3); }
+.acc-ledger b { font-family:var(--serif); font-weight:400; font-size:1.35rem; white-space:nowrap; }
+.acc-plus { color:#2f7048; }
+.acc-minus { color:#a8324a; }
+.acc-reward { display:flex; gap:20px; align-items:center; padding:26px 28px; border-radius:20px; background:linear-gradient(120deg, var(--lilac), color-mix(in srgb, var(--pink, #eadcf0) 70%, #fff)); }
+.acc-reward .acc-card-pearl { width:56px; height:56px; }
+.acc-reward p { margin:6px 0 0; color:var(--ink-2); line-height:1.65; }
+.acc-empty { text-align:center; padding:40px 24px; border:1px dashed var(--line); border-radius:20px; }
+.acc-empty h3 { margin:0 0 6px; font-size:1.35rem; }
+.acc-empty p { margin:0 0 18px; color:var(--ink-3); }
+.acc-empty p:last-child { margin:0; }
+.acc-info { margin:0 0 20px; padding:0 22px; border:1px solid var(--line); border-radius:20px; background:var(--paper, #fff); }
+.acc-info > div { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:16px 0; }
+.acc-info > div + div { border-top:1px solid var(--line); }
+.acc-info dt { color:var(--ink-3); }
+.acc-info dd { margin:0; overflow-wrap:anywhere; }
+.acc-actions { display:flex; gap:12px; flex-wrap:wrap; }
+.acc-ghost { min-height:46px; padding:0 22px; border:1px solid var(--line); border-radius:999px; background:var(--paper, #fff); font:inherit; color:var(--ink); cursor:pointer; }
+.acc-ghost:hover { border-color:var(--ink); }
+.acc-danger { padding-top:20px; border-top:1px solid var(--line); }
+.acc-danger p { color:var(--ink-3); font-size:.92rem; line-height:1.65; max-width:560px; margin:0 0 6px; }
+
+@media (max-width:900px) {
+  .acc-teaser, .acc-hero { grid-template-columns:1fr; gap:28px; }
+  .acc-teaser-photos { min-height:380px; }
+  .acc-teaser-photos img:first-child { height:330px; }
+  .acc-teaser-photos img:last-child { height:230px; }
+  .acc-hero .acc-card { order:-1; max-width:460px; width:100%; box-sizing:border-box; margin:0 auto; }
+  .acc-auth { grid-template-columns:1fr; }
+  .acc-auth-photo { min-height:200px; }
+  .acc-auth-card { padding:30px 22px; }
+}
+@media (max-width:560px) {
+  .acc { padding:4px 16px 56px; }
+  .acc-stats { grid-template-columns:1fr 1fr; }
+  .acc-stat:last-child { grid-column:1 / -1; }
+  .acc-card { padding:18px 20px; aspect-ratio:auto; min-height:215px; }
+  .acc-card-brand { font-size:1.15rem; }
+  .acc-tabs { border-radius:16px; }
+  .acc-tabs button { padding:0 14px; font-size:.92rem; }
+  .acc .acc-order { padding:18px 16px; }
+  .acc-wish { grid-template-columns:1fr 1fr; gap:14px; }
+  .acc-product h3 { font-size:1rem; }
+  .acc a.acc-buy { padding:9px 12px; font-size:.82rem; }
+  .acc-reward { flex-direction:column; align-items:flex-start; padding:22px 18px; }
+}
+@media (prefers-reduced-motion:reduce) { .acc-rise, .acc-product, .acc-steps li.is-next .acc-dot, .acc-card::after { animation:none; } .acc-card { transform:none; } }
+.acc a { color:var(--accent-dk); text-underline-offset:3px; }
+.acc-item-name a { color:var(--ink); text-decoration:none; }
+.acc-item-name a:hover { text-decoration:underline; }
