@@ -8,6 +8,8 @@ const C = require('../_customer');
 // POST /api/pearls { id, delta, note }   přidat (kladné číslo) nebo odebrat (záporné) perličky
 const PAID = ['paid', 'shipped'];
 const iso = v => v?.toISOString?.() || '';
+const ownName = a => `${a.profile?.jmeno || ''} ${a.profile?.prijmeni || ''}`.trim();
+const withName = (a, s) => ({ ...s, name: ownName(a) || s.name, phone: a.profile?.telefon || '' });
 
 // Jméno a nákupy se berou z objednávek se stejným e-mailem
 function summary(orders) {
@@ -40,7 +42,7 @@ module.exports = async function handler(req, res) {
       const a = snap.data();
       const found = (await db.collection('orders').where('customer', '==', { email: a.email }).get()).docs.map(d => ({ id: d.id, ...d.data() }));
       return res.status(200).json({
-        account: { id, email: a.email, pearls: Number(a.pearls) || 0, createdAt: iso(a.createdAt), lastLoginAt: iso(a.lastLoginAt), ...summary(found) },
+        account: { id, email: a.email, pearls: Number(a.pearls) || 0, createdAt: iso(a.createdAt), lastLoginAt: iso(a.lastLoginAt), ...withName(a, summary(found)) },
         history: await C.ordersFor(a.email),
         entries: await P.entriesFor(id),
       });
@@ -54,7 +56,7 @@ module.exports = async function handler(req, res) {
     });
     const list = accounts.docs.map(d => {
       const a = d.data();
-      return { id: d.id, email: a.email, pearls: Number(a.pearls) || 0, createdAt: iso(a.createdAt), lastLoginAt: iso(a.lastLoginAt), ...summary(byMail.get(a.email) || []) };
+      return { id: d.id, email: a.email, pearls: Number(a.pearls) || 0, createdAt: iso(a.createdAt), lastLoginAt: iso(a.lastLoginAt), ...withName(a, summary(byMail.get(a.email) || [])) };
     }).sort((x, y) => y.createdAt.localeCompare(x.createdAt));
     return res.status(200).json({ accounts: list, mode: C.publicOn() ? 'on' : C.testers().length ? 'test' : 'off' });
   } catch (err) {

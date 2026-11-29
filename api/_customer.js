@@ -1,5 +1,7 @@
 'use strict';
-// Zákaznické účty: přihlášení bez hesla, jen jednorázovým kódem z e-mailu.
+// Zákaznické účty: přihlášení e-mailem a heslem (otisk viz _password.js), nebo jednorázovým kódem z e-mailu.
+// E-mail se při registraci i při novém hesle vždy ověří kódem, jinak by si někdo mohl založit účet
+// na cizí adresu a vidět cizí objednávky.
 //
 // Zapíná se proměnnou ACCOUNTS ve Vercelu:
 //   (prázdné)           účty jsou vypnuté (výchozí stav, dokud jsou ve vývoji)
@@ -13,6 +15,7 @@
 
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const Password = require('./_password');
 const { getDb, sha256, safeEqual, jwtSecret } = require('./_utils');
 
 const SESSION_COOKIE = '__Host-sa_cust';
@@ -46,11 +49,12 @@ function addCookie(res, name, value, maxAge) {
 }
 
 // Založí jednorázový kód. Vrací ho volajícímu, aby ho poslal e-mailem.
-async function createChallenge(res, email) {
+// `pending` = co se má po ověření e-mailu uložit (otisk hesla, údaje z registrace)
+async function createChallenge(res, email, pending) {
   const cid = crypto.randomBytes(16).toString('hex');
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   await getDb().collection('customer_challenges').doc(cid).create({
-    email, codeHash: codeHash(cid, code), attempts: 0, expiresAt: new Date(Date.now() + CODE_TTL_S * 1000),
+    email, codeHash: codeHash(cid, code), attempts: 0, expiresAt: new Date(Date.now() + CODE_TTL_S * 1000), ...(pending ? { pending } : {}),
   });
   addCookie(res, CHALLENGE_COOKIE, cid, CODE_TTL_S);
   return { cid, code };
@@ -76,21 +80,78 @@ async function verifyChallenge(req, res, code) {
       return { error: 'Kód nesouhlasí. Zkontrolujte ho prosím.' };
     }
     tx.delete(ref); // kód jde použít jen jednou
-    return { email: c.email };
+    return { email: c.email, pending: c.pending || null };
   });
   if (out.email) addCookie(res, CHALLENGE_COOKIE, '', 0);
   return out;
 }
 
-async function signIn(res, email) {
+async function signIn(res, email, pending) {
   const ref = getDb().collection('customers').doc(customerId(email));
   const snap = await ref.get();
-  const sv = snap.exists ? snap.data().sv || 1 : crypto.randomInt(1, 2 ** 31);
-  if (snap.exists) await ref.update({ lastLoginAt: new Date() });
-  else await ref.create({ email, sv, pearls: 0, createdAt: new Date(), lastLoginAt: new Date() });
+  let sv = snap.exists ? snap.data().sv || 1 : crypto.randomInt(1, 2 ** 31);
+  const extra = {};
+  if (pending?.passwordHash) {
+    extra.passwordHash = pending.passwordHash;
+    if (snap.exists) sv += 1; // nové heslo odhlásí všechna ostatní zařízení
+  }
+  if (pending?.profile) extra.profile = pending.profile;
+  if (snap.exists) await ref.update({ ...extra, sv, lastLoginAt: new Date() });
+  else await ref.create({ email, sv, pearls: 0, ...extra, createdAt: new Date(), lastLoginAt: new Date() });
+  issue(res, email, sv);
+}
+function issue(res, email, sv) {
   const token = jwt.sign({ typ: 'customer', cid: customerId(email), sv }, key(), { ...JWT_OPTS, algorithm: 'HS256', expiresIn: SESSION_TTL_S });
   addCookie(res, SESSION_COOKIE, token, SESSION_TTL_S);
 }
+const account = async id => {
+  const snap = await getDb().collection('customers').doc(id).get();
+  return snap.exists ? snap.data() : null;
+};
+const findByEmail = email => account(customerId(email));
+
+// Přihlášení heslem. Vrací true, když heslo sedí.
+async function loginPassword(res, email, password) {
+  const a = await findByEmail(email);
+  const good = await Password.verify(password, a?.passwordHash);
+  if (!good || !a || !allowed(email)) return false;
+  await signIn(res, email);
+  return true;
+}
+
+// Nové heslo přihlášeného: odhlásí ostatní zařízení a tomuhle dá novou cookie
+async function setPassword(res, who, passwordHash) {
+  const a = await account(who.id);
+  const sv = (a?.sv || 1) + 1;
+  await getDb().collection('customers').doc(who.id).update({ passwordHash, sv });
+  issue(res, who.email, sv);
+}
+
+// Údaje, které se předvyplní v pokladně. Adresa je nepovinná, ale když je vyplněná, musí být celá.
+const EMPTY_PROFILE = { jmeno: '', prijmeni: '', telefon: '', ulice: '', mesto: '', psc: '', zeme: 'CZ' };
+function validateProfile(b) {
+  const text = (v, max) => (typeof v === 'string' ? v.normalize('NFC').replace(/[\u0000-\u001F\u007F<>\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
+  const d = {
+    jmeno: text(b?.jmeno, 60), prijmeni: text(b?.prijmeni, 60), telefon: text(b?.telefon, 20),
+    ulice: text(b?.ulice, 120), mesto: text(b?.mesto, 80), psc: text(b?.psc, 6), zeme: b?.zeme === 'SK' ? 'SK' : 'CZ',
+  };
+  const NAME_RE = /^[\p{L}\p{M}' .-]{1,60}$/u;
+  if (!NAME_RE.test(d.jmeno)) return { error: 'Vyplňte prosím jméno.' };
+  if (!NAME_RE.test(d.prijmeni)) return { error: 'Vyplňte prosím příjmení.' };
+  if (!/^\+?[0-9 ]{9,19}$/.test(d.telefon)) return { error: 'Zkontrolujte prosím telefon.' };
+  if (d.ulice || d.mesto || d.psc) {
+    if (d.ulice.length < 3 || d.mesto.length < 2) return { error: 'Vyplňte prosím celou adresu, nebo ji nechte prázdnou.' };
+    if (!/^\d{3} ?\d{2}$/.test(d.psc)) return { error: 'PSČ má 5 číslic.' };
+  }
+  return { data: d };
+}
+const saveProfile = (id, profileData) => getDb().collection('customers').doc(id).update({ profile: profileData });
+// Co smí vidět sám přihlášený: údaje a jestli má heslo (otisk nikdy)
+async function details(id) {
+  const a = await account(id);
+  return { profile: { ...EMPTY_PROFILE, ...(a?.profile || {}) }, hasPassword: !!a?.passwordHash };
+}
+
 const signOut = res => addCookie(res, SESSION_COOKIE, '', 0);
 
 // Přihlášená zákaznice nebo zákazník: { id, email } nebo null.
@@ -203,5 +264,6 @@ async function productCards(ids) {
 
 module.exports = {
   mode, publicOn, testers, allowed, createChallenge, dropChallenge, verifyChallenge, signIn, signOut, customerSession,
+  account, findByEmail, loginPassword, setPassword, validateProfile, saveProfile, details,
   revokeAll, removeAccount, nameFor, changeWishlist, profile, productCards, cleanIds, pearlsOf, hasBought, ordersFor, SESSION_COOKIE, CHALLENGE_COOKIE, MAX_ATTEMPTS,
 };

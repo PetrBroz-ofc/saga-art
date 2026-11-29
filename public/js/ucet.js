@@ -83,23 +83,122 @@
     side.setAttribute('aria-hidden', 'true');
     box.replaceChildren(el('div', 'acc-auth acc-rise', side, el('div', 'acc-auth-card', content)));
   }
-  function showEmail() {
-    const [l, input] = field('Váš e-mail', { type: 'email', name: 'email', autocomplete: 'email', maxlength: '254', placeholder: 'jana@email.cz', required: '' });
-    const hp = el('input', 'hp'); hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true');
-    const f = form(async () => {
-      const j = await api({ action: 'code', email: input.value.trim(), website: hp.value });
-      showCode(j.message);
-    }, l, hp, button('Poslat přihlašovací kód', 'btn-primary acc-wide', null, 'submit'));
-    authLayout(el('h1', '', 'Přihlášení'), el('p', 'acc-lead', 'Heslo nepotřebujete. Pošlu vám na e-mail jednorázový kód. Účet se založí při prvním přihlášení.'), f);
+  const SENT_FALLBACK = 'Zkontrolujte e-mail, i složku se spamem. Kód platí 10 minut.';
+  function passwordField(label, name, autocomplete) {
+    const [l, input] = field(label, { type: 'password', name, autocomplete, maxlength: '200', required: '' });
+    const eye = button('Zobrazit', 'acc-eye', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password'; eye.textContent = show ? 'Skrýt' : 'Zobrazit';
+    });
+    l.classList.add('acc-pass');
+    l.append(eye);
+    return [l, input];
   }
-  function showCode(info) {
+  // Údaje, které se předvyplňují v pokladně (stejná pole v registraci i v nastavení)
+  function profileFields(values) {
+    const defs = [
+      ['jmeno', 'Jméno', 'given-name', 60, true], ['prijmeni', 'Příjmení', 'family-name', 60, true],
+      ['telefon', 'Telefon', 'tel', 20, true], ['ulice', 'Ulice a číslo', 'street-address', 120],
+      ['mesto', 'Město', 'address-level2', 80], ['psc', 'PSČ', 'postal-code', 6],
+    ];
+    const inputs = {}, nodes = {};
+    defs.forEach(([name, label, auto, max, required]) => {
+      const [l, i] = field(label, { type: name === 'telefon' ? 'tel' : 'text', name, autocomplete: auto, maxlength: String(max) });
+      if (required) i.required = true;
+      i.value = (values && values[name]) || '';
+      inputs[name] = i; nodes[name] = l;
+    });
+    const zeme = el('select');
+    [['CZ', 'Česká republika'], ['SK', 'Slovensko']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; zeme.append(o); });
+    zeme.value = (values && values.zeme) || 'CZ';
+    inputs.zeme = zeme;
+    return {
+      who: el('div', 'acc-two', nodes.jmeno, nodes.prijmeni),
+      phone: nodes.telefon,
+      address: el('div', 'acc-address', el('p', 'acc-group', 'Doručovací adresa ', el('small', '', 'nepovinná')), nodes.ulice, el('div', 'acc-two', nodes.mesto, nodes.psc), el('label', 'acc-field', el('span', '', 'Země'), zeme)),
+      values: () => Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()])),
+    };
+  }
+  function trap() {
+    const hp = el('input', 'hp'); hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true');
+    return hp;
+  }
+  const emailField = value => {
+    const [l, i] = field('E-mail', { type: 'email', name: 'email', autocomplete: 'email', maxlength: '254', required: '' });
+    i.value = value || '';
+    return [l, i];
+  };
+  function switcher(active) {
+    const tabs = el('div', 'acc-switch', [['login', 'Přihlásit se', showLogin], ['register', 'Založit účet', showRegister]].map(([id, text, go]) => {
+      const b = button(text, id === active ? 'is-on' : '', () => go());
+      b.setAttribute('aria-pressed', String(id === active));
+      return b;
+    }));
+    return tabs;
+  }
+  function twice(a, b) {
+    if (a.value.length < 8) throw new Error('Heslo musí mít aspoň 8 znaků.');
+    if (a.value !== b.value) throw new Error('Hesla se neshodují.');
+  }
+
+  function showLogin(mail) {
+    const [le, email] = emailField(typeof mail === 'string' ? mail : '');
+    const [lp, pass] = passwordField('Heslo', 'password', 'current-password');
+    const f = form(async () => {
+      await api({ action: 'login', email: email.value.trim(), password: pass.value });
+      await load();
+    }, le, lp, button('Přihlásit se', 'btn-primary acc-wide', null, 'submit'),
+      button('Zapomněli jste heslo?', 'acc-textbtn', () => showReset(email.value)),
+      button('Přihlásit se jen kódem z e-mailu', 'acc-textbtn', () => showByCode(email.value)));
+    authLayout(switcher('login'), el('h1', '', 'Vítejte zpátky'), f);
+  }
+
+  function showRegister() {
+    const p = profileFields();
+    const [le, email] = emailField('');
+    const [l1, pass] = passwordField('Heslo (aspoň 8 znaků)', 'password', 'new-password');
+    const [l2, again] = passwordField('Heslo znovu', 'password2', 'new-password');
+    const hp = trap();
+    const legal = el('p', 'acc-small', 'Údaje zpracovávám podle ', link('ochrany osobních údajů', '/ochrana-osobnich-udaju'), '.');
+    const f = form(async () => {
+      twice(pass, again);
+      const j = await api({ action: 'register', email: email.value.trim(), password: pass.value, website: hp.value, ...p.values() });
+      showCode(j.message, showRegister);
+    }, p.who, le, p.phone, l1, l2, p.address, hp, legal, button('Založit účet', 'btn-primary acc-wide', null, 'submit'));
+    authLayout(switcher('register'), el('h1', '', 'Nový účet'), el('p', 'acc-lead', 'Údaje se vám pak samy vyplní v pokladně.'), f);
+  }
+
+  function showReset(mail) {
+    const [le, email] = emailField(mail);
+    const [l1, pass] = passwordField('Nové heslo (aspoň 8 znaků)', 'password', 'new-password');
+    const [l2, again] = passwordField('Nové heslo znovu', 'password2', 'new-password');
+    const hp = trap();
+    const f = form(async () => {
+      twice(pass, again);
+      const j = await api({ action: 'reset', email: email.value.trim(), password: pass.value, website: hp.value });
+      showCode(j.message, () => showReset(email.value));
+    }, le, l1, l2, hp, button('Poslat ověřovací kód', 'btn-primary acc-wide', null, 'submit'), button('Zpět na přihlášení', 'acc-textbtn', () => showLogin(email.value)));
+    authLayout(el('h1', '', 'Nové heslo'), el('p', 'acc-lead', 'Zvolte nové heslo. Pošlu vám na e-mail kód, kterým ho potvrdíte.'), f);
+  }
+
+  function showByCode(mail) {
+    const [le, email] = emailField(mail);
+    const hp = trap();
+    const f = form(async () => {
+      const j = await api({ action: 'code', email: email.value.trim(), website: hp.value });
+      showCode(j.message, () => showByCode(email.value));
+    }, le, hp, button('Poslat přihlašovací kód', 'btn-primary acc-wide', null, 'submit'), button('Zpět na přihlášení', 'acc-textbtn', () => showLogin(email.value)));
+    authLayout(el('h1', '', 'Přihlášení kódem'), el('p', 'acc-lead', 'Pošlu vám na e-mail jednorázový kód.'), f);
+  }
+
+  function showCode(info, back) {
     const [l, input] = field('Kód z e-mailu', { type: 'text', name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '7', placeholder: '······', required: '' });
     input.classList.add('acc-code');
     const f = form(async () => {
       await api({ action: 'verify', code: input.value });
       await load();
-    }, l, button('Přihlásit', 'btn-primary acc-wide', null, 'submit'), button('Poslat nový kód', 'acc-textbtn', showEmail));
-    const sent = el('div', 'sent-note', el('strong', '', '✓ Kód odeslán'), el('span', '', info || 'Zkontrolujte e-mail, i složku se spamem. Kód platí 10 minut.'));
+    }, l, button('Potvrdit', 'btn-primary acc-wide', null, 'submit'), button('Zpět', 'acc-textbtn', () => (back || showLogin)()));
+    const sent = el('div', 'sent-note', el('strong', '', '✓ Kód odeslán'), el('span', '', info || SENT_FALLBACK));
     sent.setAttribute('role', 'status');
     authLayout(el('h1', '', 'Zadejte kód'), sent, f);
     input.focus();
@@ -240,9 +339,34 @@
             await load();
           } catch (err) { window.alert(err.message); b.disabled = false; }
         });
-        const info = el('dl', 'acc-info', [['E-mail', j.user.email], ['Jméno', j.user.name || 'doplní se z vaší objednávky'], ['Účet od', day(j.user.since)]]
+        const info = el('dl', 'acc-info', [['E-mail', j.user.email], ['Účet od', day(j.user.since)]]
           .map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v))));
-        return [section('Můj účet', el('div', '', info, el('div', 'acc-actions', act('Odhlásit', { action: 'logout' }), act('Odhlásit na všech zařízeních', { action: 'logout', all: true })))),
+
+        const p = profileFields(j.profile);
+        const profileForm = form(async f => {
+          const r = await api({ action: 'profile', ...p.values() });
+          j.profile = r.profile; j.user.name = (r.profile.jmeno + ' ' + r.profile.prijmeni).trim();
+          showAccount(j); // jméno se hned ukáže i na kartě
+          const msg = box.querySelector('.acc-panel .doc-msg');
+          if (msg) { msg.className = 'doc-msg ok'; msg.textContent = '✓ Údaje jsou uložené. V pokladně se předvyplní samy.'; }
+        }, p.who, p.phone, p.address, button('Uložit údaje', 'btn-primary acc-save', null, 'submit'));
+
+        const [lc, current] = passwordField('Současné heslo', 'current', 'current-password');
+        const [l1, pass] = passwordField('Nové heslo (aspoň 8 znaků)', 'password', 'new-password');
+        const [l2, again] = passwordField('Nové heslo znovu', 'password2', 'new-password');
+        if (!j.hasPassword) { lc.hidden = true; current.required = false; }
+        const passForm = form(async f => {
+          twice(pass, again);
+          await api({ action: 'password', current: current.value, password: pass.value });
+          j.hasPassword = true;
+          current.value = pass.value = again.value = '';
+          lc.hidden = false;
+          f.say('✓ Heslo je uložené. Na ostatních zařízeních jsem vás odhlásila.', 'ok');
+        }, lc, l1, l2, button(j.hasPassword ? 'Změnit heslo' : 'Nastavit heslo', 'btn-primary acc-save', null, 'submit'));
+
+        return [section('Moje údaje', el('div', 'acc-box', profileForm)),
+          section(j.hasPassword ? 'Změna hesla' : 'Nastavte si heslo', el('div', 'acc-box', passForm)),
+          section('Přihlášení', el('div', '', info, el('div', 'acc-actions', act('Odhlásit', { action: 'logout' }), act('Odhlásit na všech zařízeních', { action: 'logout', all: true })))),
           el('div', 'acc-danger', el('p', '', 'Zrušením účtu přijdete o nasbírané perličky a oblíbené šperky. Objednávky a faktury zůstanou, ty musím ze zákona uchovat.'),
             act('Zrušit účet', { action: 'delete' }, 'Opravdu zrušit účet? Přijdete o nasbírané perličky a oblíbené šperky.', 'acc-textbtn acc-red'))];
       },
@@ -303,7 +427,7 @@
         note.querySelector('strong').textContent = j.enabled ? 'Ve vývoji. Perličky se zatím samy nepřipisují.' : 'Zkušební provoz. Veřejnosti se neukazuje.';
         note.querySelector('p').textContent = j.enabled ? '' : 'Perličky se za nákupy zatím samy nepřipisují.';
       }
-      if (!j.user) { store.del('sa_acc'); showEmail(); return; }
+      if (!j.user) { store.del('sa_acc'); showLogin(); return; }
       j.orders = j.orders || []; j.history = j.history || []; j.wishlist = j.wishlist || []; j.products = j.products || {};
       try { await syncWishlist(j); } catch {}
       showAccount(j);

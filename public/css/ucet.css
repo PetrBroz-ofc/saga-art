@@ -188,3 +188,21 @@ a.acc-textbtn { display:inline-block; }
 .acc a { color:var(--accent-dk); text-underline-offset:3px; }
 .acc-item-name a { color:var(--ink); text-decoration:none; }
 .acc-item-name a:hover { text-decoration:underline; }
+
+/* registrace, hesla a údaje */
+.acc-switch { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:0 0 24px; border:1px solid var(--line); border-radius:999px; }
+.acc-switch button { min-height:44px; border:none; border-radius:999px; background:none; font:inherit; color:var(--ink-2); cursor:pointer; transition:background .25s, color .25s; }
+.acc-switch button.is-on { background:var(--ink); color:#fff; }
+.acc-two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.acc-address { display:grid; gap:14px; margin-top:6px; }
+.acc-group { margin:0; font-family:var(--serif); font-size:1.2rem; }
+.acc-group small { font-family:var(--sans); font-size:.82rem; color:var(--ink-3); margin-left:6px; }
+.acc-field select { font:inherit; font-size:1.05rem; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); width:100%; box-sizing:border-box; }
+.acc-field[hidden] { display:none; }
+.acc-pass { position:relative; }
+.acc-pass input { padding-right:92px; }
+.acc-eye { position:absolute; right:8px; bottom:8px; min-height:38px; padding:0 12px; border:none; border-radius:8px; background:var(--lilac); font:inherit; font-size:.82rem; color:var(--ink-2); cursor:pointer; }
+.acc-box { padding:24px 26px; border:1px solid var(--line); border-radius:20px; background:var(--paper, #fff); max-width:620px; }
+.acc-save { justify-self:start; border:none; cursor:pointer; border-radius:12px; padding:14px 26px; }
+.acc-box .doc-msg:empty { min-height:0; margin:0; }
+@media (max-width:560px) { .acc-two { grid-template-columns:1fr; } .acc-box { padding:18px 16px; } .acc-save { justify-self:stretch; } }

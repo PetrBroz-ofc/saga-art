@@ -599,6 +599,23 @@ function startCheckout() {
   toggleCart();
   $('checkoutModal').classList.add('open');
   goToStep(1);
+  fillFromAccount();
+}
+// Přihlášeným se pokladna předvyplní z účtu. Doplňují se jen prázdná pole, nic napsaného se nepřepíše.
+async function fillFromAccount() {
+  if (load('sa_acc', false) !== true) return;
+  try {
+    const r = await fetch('/api/ucet?jen=udaje', { headers: { Accept: 'application/json' } });
+    const j = r.ok ? await r.json() : null;
+    if (!j || !j.user) { if (j) save('sa_acc', false); return; }
+    const data = Object.assign({}, j.profile, { email: j.user.email });
+    ['jmeno', 'prijmeni', 'email', 'telefon', 'ulice', 'mesto', 'psc'].forEach(k => {
+      const f = $('f_' + k);
+      if (f && !f.value.trim() && data[k]) f.value = data[k];
+    });
+    const z = $('f_zeme');
+    if (z && data.ulice && (data.zeme === 'CZ' || data.zeme === 'SK')) z.value = data.zeme;
+  } catch {}
 }
 function closeCheckout() { $('checkoutModal').classList.remove('open'); }
 

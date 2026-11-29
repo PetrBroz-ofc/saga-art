@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
     const out = { createdAt: new Date().toISOString(), note: 'Záloha dat Sága Art. Obsahuje osobní údaje zákazníků, uložte ji bezpečně.', collections: {} };
     for (const col of COLLECTIONS) {
       const snap = await db.collection(col).get();
-      out.collections[col] = snap.docs.filter(d => !SKIP.has(col + '/' + d.id)).map(d => ({ id: d.id, ...d.data() }));
+      out.collections[col] = snap.docs.filter(d => !SKIP.has(col + '/' + d.id)).map(d => { const { passwordHash, ...rest } = d.data(); return { id: d.id, ...rest }; });
     }
     const day = new Date().toISOString().slice(0, 10);
     res.setHeader('Content-Type', 'application/json; charset=utf-8');

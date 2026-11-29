@@ -48,7 +48,7 @@
     }
     box.innerHTML = list.map(a => `<div class="pl-item">
         <button type="button" class="pl-row" data-action="plOpen" data-arg="${esc(a.id)}" aria-expanded="${S.open === a.id}">
-          <span class="pl-who"><b>${esc(a.name || 'Bez jména')}</b><small>${esc(a.email)}</small></span>
+          <span class="pl-who"><b>${esc(a.name || 'Bez jména')}</b><small>${esc(a.email)}${a.phone ? ' · ' + esc(a.phone) : ''}</small></span>
           <span class="pl-buys">${a.orders ? 'zaplacené objednávky: ' + Number(a.orders) + ' · ' + kc(a.spent) : 'zatím bez nákupu'}</span>
           <span class="pl-count"><b>${num(a.pearls)}</b><small>perliček</small></span>
         </button>
