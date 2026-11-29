@@ -18,6 +18,9 @@
     const entries = d.entries.length
       ? '<ul class="pl-lines">' + d.entries.map(e => `<li><span>${esc(day(e.date))}${e.note ? ' · ' + esc(e.note) : ''}<small>potom na účtu ${num(e.balance)}</small></span><b class="${e.delta > 0 ? 'pl-plus' : 'pl-minus'}">${e.delta > 0 ? '+' : '−'}${num(Math.abs(e.delta))}</b></li>`).join('') + '</ul>'
       : '<p class="muted">Zatím žádný pohyb.</p>';
+    const waiting = (d.pending || []).length
+      ? '<h3 style="margin-top:14px">Na cestě (připíšou se samy)</h3><ul class="pl-lines">' + d.pending.map(p => `<li><span>Objednávka ${esc(p.number)}<small>${p.held ? 'zákazník odstoupil od smlouvy, samy se nepřipíšou' : p.date ? 'připíšou se ' + esc(day(p.date)) : 'připíšou se 21 dní po odeslání'}</small></span><b>+${num(p.amount)}</b></li>`).join('') + '</ul>'
+      : '';
     return `<div class="pl-detail">
       <div class="pl-edit">
         <label class="field"><span>Kolik perliček</span><input type="number" id="plAmount" min="1" max="1000000" step="1" inputmode="numeric" placeholder="např. 100"></label>
@@ -29,7 +32,7 @@
       </div>
       <div class="pl-cols">
         <div><h3>Historie nákupů</h3>${orders}</div>
-        <div><h3>Historie perliček</h3>${entries}</div>
+        <div><h3>Historie perliček</h3>${entries}${waiting}</div>
       </div>
     </div>`;
   }

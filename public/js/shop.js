@@ -599,6 +599,8 @@ function startCheckout() {
   toggleCart();
   $('checkoutModal').classList.add('open');
   goToStep(1);
+  const pick = $('pearlPick');
+  if (pick) pick.hidden = !(load('sa_acc', false) === true && cartLines().some(l => l.p.voucher));
   fillFromAccount();
 }
 // Přihlášeným se pokladna předvyplní z účtu. Doplňují se jen prázdná pole, nic napsaného se nepřepíše.
@@ -740,6 +742,7 @@ async function confirmOrder() {
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
       body: JSON.stringify({
+        pearlsForVouchers: !!$('pearlPick') && !$('pearlPick').hidden && !!document.querySelector('input[name="pearlsFor"][value="me"]:checked'),
         items: cart.map(i => ({ id:i.id, qty:i.qty })),
         shipping: selectedShipping,
         payment: selectedPayment,

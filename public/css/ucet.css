@@ -202,3 +202,9 @@ a.acc-textbtn { display:inline-block; }
 .acc-save { justify-self:start; border:none; cursor:pointer; border-radius:12px; padding:14px 26px; }
 .acc-box .doc-msg:empty { min-height:0; margin:0; }
 @media (max-width:560px) { .acc-two { grid-template-columns:1fr; } .acc-box { padding:18px 16px; } .acc-save { justify-self:stretch; } }
+
+/* perličky na cestě */
+.acc-soonbar { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 28px; padding:15px 20px; border:1px dashed var(--accent); border-radius:16px; background:var(--lilac); font:inherit; color:var(--ink); text-align:left; cursor:pointer; }
+.acc-waiting { border-style:dashed; }
+.acc-waiting .acc-ledger-dot { opacity:.45; }
+.acc-ledger b.acc-soon { color:var(--ink-3); }

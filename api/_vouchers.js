@@ -122,7 +122,8 @@ async function issueForOrder(orderNumber) {
       const norm = normCode(code);
       tx.create(ref(norm), {
         value, balance: value, orderNumber, createdAt: now, expiresAt,
-        last4: norm.slice(-4), uses: [], disabled: false,      });
+        last4: norm.slice(-4), uses: [], disabled: false, pearlsClaimed: o.pearlsForVouchers === true,
+      });
       return { code, value, last4: norm.slice(-4) };
     });
     tx.update(oRef, {

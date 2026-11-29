@@ -117,7 +117,7 @@ export default async function handler(req, res) {
     if (result.error) return fail(res, ...result.error);
     // následky změny stavu: zaplaceno → vystavit poukazy, zrušeno → vrátit stržený poukaz
     if (patch.status === 'paid') { await setPaidForOrder(number); await afterPaid(number); }
-    if (patch.status === 'cancelled') { await releaseForOrder(number); await disableForOrder(number); await stornoForOrder(number); }
+    if (patch.status === 'cancelled') { await releaseForOrder(number); await disableForOrder(number); await stornoForOrder(number); await require('./_loyalty').reverseForOrder(number); }
     return res.status(200).json(result.order);
   } catch (err) {
     console.error('orders error:', err.message);

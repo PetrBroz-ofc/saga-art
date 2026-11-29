@@ -290,6 +290,18 @@
     }));
   }
 
+  const waitingSum = j => (j.pending || []).reduce((s, p) => s + p.amount, 0);
+  // perličky na cestě a pravidla
+  function waitingList(j) {
+    if (!(j.pending || []).length) return null;
+    return el('ul', 'acc-ledger acc-waiting', j.pending.map(p => el('li', '',
+      el('span', 'acc-ledger-dot'),
+      el('span', 'acc-ledger-text', el('strong', '', 'Objednávka ' + p.number),
+        el('small', '', p.held ? 'čeká na vyřízení odstoupení' : p.date ? 'připíšou se ' + day(p.date) : 'připíšou se 21 dní po odeslání')),
+      el('b', 'acc-soon', '+' + num(p.amount)))));
+  }
+  const rules = () => el('p', 'acc-small', 'Za každou korunu za šperky dostanete jednu perličku, počítá se cena po slevě bez dopravy a balení. Připíšou se 21 dní po odeslání zásilky, až uplyne lhůta na vrácení.');
+
   function ledger(j) {
     if (!j.history.length) return empty('Zatím žádný pohyb', 'Jakmile vám přibudou perličky, uvidíte je tady.');
     return el('ul', 'acc-ledger', j.history.map(h => el('li', '',
@@ -321,13 +333,14 @@
     const section = (title, body, more) => el('section', 'acc-section', el('div', 'acc-section-head', el('h2', '', title), more || null), body);
     const views = {
       prehled: () => [
+        waitingSum(j) ? el('button', 'acc-soonbar', el('span', 'acc-ledger-dot'), el('span', '', 'Na cestě k vám: ', el('strong', '', num(waitingSum(j)) + ' ' + pearlWord(waitingSum(j))))) : null,
         section('Poslední objednávka', j.orders.length ? orderCard(j.orders[0], j.products) : empty('Zatím žádná objednávka', 'Objednávky zadané na ' + j.user.email + ' se ukážou tady.', 'Vybrat šperky'),
           j.orders.length > 1 ? button('Všechny objednávky', 'acc-textbtn', () => open('objednavky')) : null),
         section('Oblíbené', wishGrid(j, 4, redraw), j.wishlist.length > 4 ? button('Všechny oblíbené', 'acc-textbtn', () => open('oblibene')) : null),
       ],
       objednavky: () => [section('Moje objednávky', j.orders.length ? el('div', 'acc-orders', j.orders.map(o => orderCard(o, j.products))) : empty('Zatím žádná objednávka', 'Objednávky zadané na ' + j.user.email + ' se ukážou tady.', 'Vybrat šperky'))],
       oblibene: () => [section('Oblíbené šperky', wishGrid(j, 0, redraw))],
-      perlicky: () => [section('Historie perliček', ledger(j))],
+      perlicky: () => [(j.pending || []).length ? section('Na cestě', waitingList(j)) : null, section('Historie perliček', ledger(j)), rules()].filter(Boolean),
       ucet: () => {
         const act = (text, body, ask, cls) => button(text, cls || 'acc-ghost', async e => {
           if (ask && !window.confirm(ask)) return;
@@ -373,7 +386,9 @@
 
     function redraw() {
       drawStats();
-      panel.replaceChildren(...views[current]());
+      panel.replaceChildren(...views[current]().filter(Boolean));
+      const soon = panel.querySelector('.acc-soonbar');
+      if (soon) { soon.type = 'button'; soon.addEventListener('click', () => open('perlicky')); }
       panel.classList.remove('acc-rise'); void panel.offsetWidth; panel.classList.add('acc-rise');
     }
     function open(id) {

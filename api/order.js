@@ -51,7 +51,14 @@ export default async function handler(req, res) {
     const shippingPrice = ship.price;
     const total = cart.subtotal + shippingPrice + wrapPrice;
 
+    let pearlsForVouchers = false;
+    if (req.body.pearlsForVouchers === true && cart.lines.some(l => l.voucher)) {
+      const who = await require('./_customer').customerSession(req).catch(() => null);
+      pearlsForVouchers = !!who && who.email === cust.data.email;
+    }
+
     const order = {
+      ...(pearlsForVouchers ? { pearlsForVouchers: true } : {}),
       status: payment === 'card' ? 'awaiting_payment' : 'awaiting_transfer',
       payment, shipping, shippingPrice,
       customer: cust.data,

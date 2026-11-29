@@ -1,6 +1,7 @@
 const { getDb, fail, requireAdmin, limitOrReject } = require('../_utils');
 const P = require('../_pearls');
 const C = require('../_customer');
+const Loyalty = require('../_loyalty');
 
 // Perličky v administraci (jen přihlášená správa).
 // GET  /api/pearls                       seznam účtů: jméno, e-mail, perličky, počet a součet nákupů
@@ -39,12 +40,15 @@ module.exports = async function handler(req, res) {
       if (typeof id !== 'string' || !P.ID_RE.test(id)) return fail(res, 400, 'Neplatný účet');
       const snap = await db.collection('customers').doc(id).get();
       if (!snap.exists) return fail(res, 404, 'Účet už neexistuje.');
-      const a = snap.data();
-      const found = (await db.collection('orders').where('customer', '==', { email: a.email }).get()).docs.map(d => ({ id: d.id, ...d.data() }));
+      let a = snap.data();
+      await Loyalty.settle(id, a);
+      a = (await db.collection('customers').doc(id).get()).data();
+      const found = await Loyalty.ordersOf(a.email);
       return res.status(200).json({
         account: { id, email: a.email, pearls: Number(a.pearls) || 0, createdAt: iso(a.createdAt), lastLoginAt: iso(a.lastLoginAt), ...withName(a, summary(found)) },
         history: await C.ordersFor(a.email),
         entries: await P.entriesFor(id),
+        pending: await Loyalty.pending(a, found),
       });
     }
 
@@ -54,7 +58,14 @@ module.exports = async function handler(req, res) {
       const o = d.data(), mail = o.customer?.email;
       if (mail) { if (!byMail.has(mail)) byMail.set(mail, []); byMail.get(mail).push(o); }
     });
-    const list = accounts.docs.map(d => {
+    // připsat uzrálé objednávky, ať seznam ukazuje skutečný stav
+    const fresh = await Promise.all(accounts.docs.map(async d => {
+      let a = d.data();
+      const mine = orders.docs.map(o => ({ id: o.id, ...o.data() })).filter(o => o.customer?.email === a.email);
+      if (await Loyalty.settle(d.id, a, mine)) a = (await db.collection('customers').doc(d.id).get()).data();
+      return { id: d.id, data: () => a };
+    }));
+    const list = fresh.map(d => {
       const a = d.data();
       return { id: d.id, email: a.email, pearls: Number(a.pearls) || 0, createdAt: iso(a.createdAt), lastLoginAt: iso(a.lastLoginAt), ...withName(a, summary(byMail.get(a.email) || [])) };
     }).sort((x, y) => y.createdAt.localeCompare(x.createdAt));

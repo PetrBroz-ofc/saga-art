@@ -1027,3 +1027,7 @@ s.was { color:var(--ink-3); font-weight:400; font-size:.82em; margin-left:4px; w
 .acc-pearls { font-family:var(--serif); font-size:1.7rem; margin:0 0 10px; }
 .sent-note { margin:0 0 18px; padding:14px 18px; border:1px solid #8fc79f; border-left-width:5px; border-radius:8px; background:#ecf7ee; color:#1f5c33; }
 .sent-note strong { display:block; font-size:1.1rem; margin-bottom:3px; }
+.pearl-pick { margin:0 0 14px; padding:12px 16px; border:1px solid var(--line); border-radius:10px; }
+.pearl-pick[hidden] { display:none; }
+.pearl-pick legend { padding:0 6px; font-weight:500; }
+.pearl-pick label { display:flex; gap:10px; align-items:flex-start; padding:6px 0; font-size:.92rem; cursor:pointer; }

@@ -2,6 +2,7 @@ const { noStore, clientIp, fail, guard, limitOrReject } = require('../_utils');
 const C = require('../_customer');
 const P = require('../_pearls');
 const Password = require('../_password');
+const Loyalty = require('../_loyalty');
 const { sendMail, notice } = require('../_mail');
 
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}$/;
@@ -34,10 +35,15 @@ module.exports = async function handler(req, res) {
       const mine = await C.details(who.id);
       // pokladna potřebuje jen údaje k předvyplnění
       if (req.query?.jen === 'udaje') return res.status(200).json({ ...state, user: { email: who.email }, profile: mine.profile });
+      // nejdřív připsat, co už uzrálo, potom teprve číst stav
+      const account = await C.account(who.id);
+      const found = await Loyalty.ordersOf(who.email);
+      await Loyalty.settle(who.id, account, found);
+      const waiting = await Loyalty.pending(account, await Loyalty.ordersOf(who.email));
       const [orders, pearls, history, me, name] = await Promise.all([C.ordersFor(who.email), C.pearlsOf(who.id), P.entriesFor(who.id), C.profile(who.id), C.nameFor(who.email)]);
       const products = await C.productCards([...me.wishlist, ...orders.flatMap(o => o.lines.map(l => l.id))]);
       const own = `${mine.profile.jmeno} ${mine.profile.prijmeni}`.trim();
-      return res.status(200).json({ ...state, user: { email: who.email, name: own || name, since: me.since }, profile: mine.profile, hasPassword: mine.hasPassword, orders, pearls, history, wishlist: me.wishlist, products });
+      return res.status(200).json({ ...state, user: { email: who.email, name: own || name, since: me.since }, profile: mine.profile, hasPassword: mine.hasPassword, pending: waiting, orders, pearls, history, wishlist: me.wishlist, products });
     }
 
     const b = req.body;
