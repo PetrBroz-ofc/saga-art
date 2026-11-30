@@ -24,7 +24,9 @@
   <a href="/" class="doc-back">Zpět do obchodu</a>
 </header>
 <main class="acc">
-  <section id="teaser" class="acc-teaser">
+  <div id="accLoading" class="acc-loading" role="status"><span></span><span></span><span></span><p class="sr-only">Načítám účet…</p></div>
+
+  <section id="teaser" class="acc-teaser" hidden>
     <div class="acc-teaser-text">
       <h1>Můj účet a perličky</h1>
       <p>Svoje objednávky, oblíbené šperky a perličky na jednom místě.</p>
@@ -37,8 +39,8 @@
       <p><a class="btn-primary acc-cta" href="/#produkty">Prohlédnout šperky</a></p>
     </div>
     <figure class="acc-teaser-photos" aria-hidden="true">
-      <img src="/img/produkty/best-harmonie/1.jpg" alt="" width="750" height="1000">
-      <img src="/img/produkty/more/1.jpg" alt="" width="750" height="1000">
+      <img src="/img/produkty/more-kvet-nausnice/1.jpg" alt="" width="750" height="1000">
+      <img src="/img/produkty/duna-set/1.jpg" alt="" width="1000" height="1000">
     </figure>
   </section>
 
@@ -48,6 +50,7 @@
   <p>Sága Art · Petra Miklušáková · IČO 47055723 · neplátce DPH · Městečko 212, 270 23 Křivoklát (adresa pro příjem zboží a reklamace: Hříměždice vedle č74, 262 14 Hříměždice)</p>
   <p><a href="/obchodni-podminky">Obchodní podmínky</a> · <a href="/ochrana-osobnich-udaju">Ochrana osobních údajů</a> · <a href="/pece-o-sperky">Péče o šperky</a> · <a href="/odstoupeni">Odstoupení od smlouvy</a> · <a href="/cookies">Cookies</a></p>
 </footer>
+<noscript><p class="acc-lead" style="text-align:center">Pro přihlášení do účtu zapněte v prohlížeči JavaScript.</p></noscript>
 <script src="/js/ucet.js" defer></script>
 </body>
 </html>

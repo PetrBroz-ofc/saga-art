@@ -79,8 +79,12 @@
     return f;
   }
   function authLayout(...content) {
-    const side = el('figure', 'acc-auth-photo', photo('/img/produkty/best-harmonie/1.jpg', '', 'acc-pic'));
-    side.setAttribute('aria-hidden', 'true');
+    // fotka má pevnou výšku a drží se na místě, takže se u dlouhého formuláře neroztahuje (nerozmaže se)
+    const pic = photo('/img/produkty/more-kvet-nausnice/1.jpg', '', 'acc-pic');
+    const img = pic.querySelector('img');
+    if (img) { img.loading = 'eager'; img.width = 750; img.height = 1000; }
+    const perks = el('ul', 'acc-perks', ['Objednávky a jejich stav na jednom místě', 'Oblíbené šperky na všech zařízeních', '1 Kč za šperky = 1 perlička', 'Pokladna se vyplní sama'].map(t => el('li', '', t)));
+    const side = el('aside', 'acc-auth-side', el('div', 'acc-auth-figure', pic, el('div', 'acc-auth-caption', el('p', 'acc-auth-title', 'Váš účet v Sága Art'), perks)));
     box.replaceChildren(el('div', 'acc-auth acc-rise', side, el('div', 'acc-auth-card', content)));
   }
   const SENT_FALLBACK = 'Zkontrolujte e-mail, i složku se spamem. Kód platí 10 minut.';
@@ -147,10 +151,11 @@
     const f = form(async () => {
       await api({ action: 'login', email: email.value.trim(), password: pass.value });
       await load();
-    }, le, lp, button('Přihlásit se', 'btn-primary acc-wide', null, 'submit'),
-      button('Zapomněli jste heslo?', 'acc-textbtn', () => showReset(email.value)),
-      button('Přihlásit se jen kódem z e-mailu', 'acc-textbtn', () => showByCode(email.value)));
-    authLayout(switcher('login'), el('h1', '', 'Vítejte zpátky'), f);
+    }, le, lp, button('Zapomněli jste heslo?', 'acc-textbtn acc-forgot', () => showReset(email.value)),
+      button('Přihlásit se', 'btn-primary acc-wide', null, 'submit'),
+      el('p', 'acc-or', el('span', '', 'nebo')),
+      button('Poslat přihlašovací kód e-mailem', 'acc-ghost acc-wide-ghost', () => showByCode(email.value)));
+    authLayout(switcher('login'), el('h1', '', 'Vítejte zpátky'), el('p', 'acc-lead', 'Přihlaste se e-mailem a heslem.'), f);
   }
 
   function showRegister() {
@@ -427,9 +432,19 @@
     store.set('sa_acc', true);
   }
 
+  const loading = document.getElementById('accLoading');
+  const done = () => { if (loading) loading.hidden = true; };
+  // účet se nepodařilo načíst (výpadek spojení): říct to a nabídnout nový pokus
+  function showFailed() {
+    box.hidden = false;
+    if (teaser) teaser.hidden = true;
+    box.replaceChildren(el('div', 'acc-empty acc-failed', el('h3', '', 'Účet se nepodařilo načíst'), el('p', '', 'Zkontrolujte připojení a zkuste to znovu.'), button('Zkusit znovu', 'acc-ghost', () => load())));
+  }
+
   async function load() {
     try {
       const j = await api();
+      done();
       const visible = j.enabled || (j.testing && trial);
       if (!visible) { box.hidden = true; if (teaser) teaser.hidden = false; return; }
       box.hidden = false;
@@ -438,7 +453,7 @@
       j.orders = j.orders || []; j.history = j.history || []; j.wishlist = j.wishlist || []; j.products = j.products || {};
       try { await syncWishlist(j); } catch {}
       showAccount(j);
-    } catch { box.hidden = true; if (teaser) teaser.hidden = false; }
+    } catch { done(); showFailed(); }
   }
   load();
 })();

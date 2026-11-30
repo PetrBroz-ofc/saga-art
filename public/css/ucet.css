@@ -20,11 +20,33 @@
 .acc-teaser-photos img:last-child { width:50%; height:300px; left:0; bottom:0; border:8px solid var(--bg); }
 
 /* ── přihlášení ── */
-.acc-auth { display:grid; grid-template-columns:1fr 1.1fr; max-width:940px; margin:12px auto; border-radius:24px; overflow:hidden; background:var(--paper, #fff); border:1px solid var(--line); box-shadow:0 40px 80px -48px rgba(52,40,76,.5); }
-.acc-auth-photo { margin:0; min-height:460px; position:relative; }
-.acc-auth-photo .acc-pic { position:absolute; inset:0; border-radius:0; }
-.acc-auth-card { padding:52px 48px; align-self:center; }
-.acc-auth-card h1 { font-size:2.5rem; margin:0 0 12px; }
+.acc-auth { display:grid; grid-template-columns:minmax(0,440px) minmax(0,1fr); align-items:start; max-width:1040px; margin:8px auto; border-radius:28px; background:var(--paper, #fff); border:1px solid var(--line); box-shadow:0 44px 90px -56px rgba(52,40,76,.55); }
+.acc-auth-side { align-self:stretch; padding:12px; }
+/* pevná výška: fotka se jen zmenšuje, nikdy nezvětšuje */
+.acc-auth-figure { position:sticky; top:16px; height:min(640px, calc(100vh - 32px)); min-height:520px; border-radius:20px; overflow:hidden; background:var(--lilac); }
+.acc-auth-figure .acc-pic { position:absolute; inset:0; }
+.acc-auth-figure img { object-position:center 40%; }
+.acc-auth-caption { position:absolute; left:0; right:0; bottom:0; padding:90px 26px 24px; color:#fff; background:linear-gradient(180deg, rgba(36,28,54,0) 0%, rgba(36,28,54,.72) 38%, rgba(36,28,54,.92) 100%); }
+.acc .acc-auth-title { margin:0 0 10px; font-family:var(--serif); font-size:1.65rem; line-height:1.2; }
+.acc-perks { list-style:none; margin:0; padding:0; }
+.acc .acc-perks li { position:relative; margin:0; padding:5px 0 5px 24px; font-size:.95rem; line-height:1.5; }
+.acc-perks li::before { content:''; position:absolute; left:0; top:10px; width:11px; height:11px; border-radius:50%; background:radial-gradient(circle at 34% 30%, #fff 0 16%, #f3e9ee 46%, #b9a8c9 100%); }
+.acc-auth-card { padding:44px 52px 48px; width:100%; max-width:520px; box-sizing:border-box; margin:0 auto; align-self:center; }
+.acc-auth-card h1 { font-size:2.5rem; margin:0 0 8px; }
+.acc-forgot { justify-self:end; margin-top:-8px; padding:2px 0; font-size:.9rem; }
+.acc-or { display:flex; align-items:center; gap:14px; margin:2px 0; color:var(--ink-3); font-size:.85rem; }
+.acc-or::before, .acc-or::after { content:''; flex:1; height:1px; background:var(--line); }
+.acc-wide-ghost { width:100%; border-radius:12px; min-height:52px; }
+.acc-failed { max-width:560px; margin:24px auto; }
+.acc-loading { display:flex; justify-content:center; gap:10px; padding:110px 0; }
+.acc-loading[hidden] { display:none; }
+.acc-loading span { width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 34% 30%, #fff 0 14%, #efe5ee 42%, #b3a2c4 100%); box-shadow:0 3px 6px -2px rgba(52,40,76,.5); animation:acc-bob 1s ease-in-out infinite; }
+.acc-loading span:nth-child(2) { animation-delay:.15s; }
+.acc-loading span:nth-child(3) { animation-delay:.3s; }
+@keyframes acc-bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-9px); } }
+/* hlavička stejně široká jako obsah účtu */
+.acc-page .doc-header { max-width:1072px; margin-left:auto; margin-right:auto; }
+
 .acc-lead { font-size:1.02rem; line-height:1.7; color:var(--ink-2); margin:0 0 24px; }
 .acc-form { display:grid; gap:14px; }
 .acc-field { display:grid; gap:7px; font-size:.95rem; color:var(--ink-2); }
@@ -162,9 +184,9 @@ a.acc-textbtn { display:inline-block; }
   .acc-teaser-photos img:first-child { height:330px; }
   .acc-teaser-photos img:last-child { height:230px; }
   .acc-hero .acc-card { order:-1; max-width:460px; width:100%; box-sizing:border-box; margin:0 auto; }
-  .acc-auth { grid-template-columns:1fr; }
-  .acc-auth-photo { min-height:200px; }
-  .acc-auth-card { padding:30px 22px; }
+  .acc-auth { grid-template-columns:1fr; max-width:560px; }
+  .acc-auth-side { display:none; }
+  .acc-auth-card { padding:30px 22px 34px; }
 }
 @media (max-width:560px) {
   .acc { padding:4px 16px 56px; }
@@ -208,3 +230,5 @@ a.acc-textbtn { display:inline-block; }
 .acc-waiting { border-style:dashed; }
 .acc-waiting .acc-ledger-dot { opacity:.45; }
 .acc-ledger b.acc-soon { color:var(--ink-3); }
+@media (prefers-reduced-motion:reduce) { .acc-loading span { animation:none; } }
+.acc .acc-textbtn.acc-forgot { justify-self:end; }
