@@ -36,6 +36,18 @@ module.exports = async function handler(req, res) {
     const metaDesc = (desc || `${name}, ručně vyráběný šperk Sága Art.`).slice(0, 155);
     const url = `${SITE_URL}/sperk/${encodeURIComponent(id)}`;
     const inStock = p.inStock !== false;
+    // doporučení ze stejné kolekce (jen to, co je skladem), jiný druh šperku dřív, sety nakonec
+    const rank = x => (x.cat === 'soupravy' ? 2 : x.cat === p.cat ? 1 : 0);
+    const related = p.collection
+      ? (await getDb().collection('products').where('collection', '==', p.collection).get()).docs
+        .filter(d => d.id !== id && d.data().inStock !== false)
+        .map(d => ({ id: d.id, ...d.data() })).sort((a, b) => rank(a) - rank(b)).slice(0, 4)
+      : [];
+    const relatedHtml = related.length ? `<section class="pp-related"><h2>${esc((p.cat === 'soupravy' ? 'Další šperky z kolekce ' : 'Doporučuji dokoupit z kolekce ') + p.collection)}</h2><div class="pp-related-grid">${related.map(x => {
+      const img = (Array.isArray(x.imgs) ? x.imgs : []).map(safeImg).filter(Boolean)[0];
+      const c = Price.shown(x);
+      return `<a class="pp-rel" href="/sperk/${encodeURIComponent(x.id)}"><span class="pp-rel-photo">${img ? `<img src="${esc(img)}" alt="${esc(x.name)}" loading="lazy" referrerpolicy="no-referrer">` : ''}</span><span class="pp-rel-name">${esc(x.name)}</span><span class="pp-rel-price">${esc(kc(c.price))}${c.was ? ` <s>${esc(kc(c.was))}</s>` : ''}</span></a>`;
+    }).join('')}</div></section>` : '';
     const cost = Price.shown(p);
     const props = Object.entries({ Kolekce: p.collection, ...(p.props || {}) }).filter(([k, v]) => k && v);
 
@@ -90,6 +102,7 @@ ${imgs[0] ? `<meta property="og:image" content="${esc(abs(imgs[0]))}">` : `<meta
     ${inStock ? `<a class="btn-primary" href="/?produkt=${encodeURIComponent(id)}">Koupit v e-shopu</a>` : '<p class="pp-sold">Tenhle šperk je prodaný. Podobný ráda vytvořím na míru.</p>'}
     <p class="pp-ship">Doprava Zásilkovnou od ${esc(Math.min(...Object.values(require('../_rules').SHIPPING).filter(x => !x.voucherOnly && !x.off).map(x => x.price)))} Kč${RULES.freeFrom > 0 ? `, nad ${esc(kc(RULES.freeFrom))} zdarma` : ''}. Každý šperk dostanete v dárkové krabičce.</p>
   </div>
+  ${relatedHtml}
 </main>
 <footer class="pp-foot"><a href="/">Sága Art</a> · <a href="/obchodni-podminky">Obchodní podmínky</a> · <a href="/ochrana-osobnich-udaju">Ochrana osobních údajů</a> · <a href="/odstoupeni">Odstoupit od smlouvy</a> · <a href="/cookies">Cookies</a> · <button type="button" class="foot-cookie" data-cookie-settings>Nastavení cookies</button></footer>
 <script src="/js/consent.js" defer></script>

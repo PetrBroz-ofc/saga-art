@@ -357,6 +357,28 @@ function toggleWish(id, btn) {
 // ═══════════════════════════════
 let currentSlide = 0, slideCount = 1;
 
+// Doporučení ze stejné kolekce: nejdřív jiný druh šperku (k náhrdelníku náušnice nebo náramek), sety nakonec
+function relatedProducts(p) {
+  if (!p.collection) return [];
+  const rank = x => (x.cat === 'soupravy' ? 2 : x.cat === p.cat ? 1 : 0);
+  return PRODUCTS.filter(x => x.id !== p.id && x.collection === p.collection).sort((a, b) => rank(a) - rank(b)).slice(0, 4);
+}
+function relatedHtml(p) {
+  const list = relatedProducts(p);
+  if (!list.length) return '';
+  const title = (p.cat === 'soupravy' ? 'Další šperky z kolekce ' : 'Doporučuji dokoupit z kolekce ') + p.collection;
+  return '<section class="pd-related"><h3>' + esc(title) + '</h3><div class="pd-related-grid">' + list.map(x => {
+    const id = safeId(x.id);
+    return '<article class="pd-rel">'
+      + '<button type="button" class="pd-rel-open" data-action="openProduct" data-arg="' + id + '" aria-label="Zobrazit ' + esc(x.name) + '">'
+      + '<span class="pd-rel-photo">' + imgHtml(x, firstImg(x)) + '</span>'
+      + '<span class="pd-rel-name">' + esc(x.name) + '</span>'
+      + '<span class="pd-rel-price' + (x.was > x.price ? ' is-sale' : '') + '">' + kc(x.price) + wasHtml(x) + '</span></button>'
+      + '<button type="button" class="pd-rel-add" data-action="addToCart" data-arg="' + id + '" aria-label="Přidat ' + esc(x.name) + ' do košíku">Do košíku</button>'
+      + '</article>';
+  }).join('') + '</div></section>';
+}
+
 function openProduct(id, opts = {}) {
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return;
@@ -390,8 +412,11 @@ function openProduct(id, opts = {}) {
     '<div class="pdetail-props">' + propsHtml + '</div>' +
     '<div class="pdetail-buy"><span class="pdetail-buy-price">' + kc(p.price) + '</span>' +
     '<button class="pdetail-add-btn" data-action="addToCart" data-arg="' + safeId(p.id) + '">Přidat do košíku</button></div>' +
-    '<p class="pdetail-page"><a href="/sperk/' + encodeURIComponent(safeId(p.id)) + '">Stránka tohoto šperku</a></p>';
+    '<p class="pdetail-page"><a href="/sperk/' + encodeURIComponent(safeId(p.id)) + '">Stránka tohoto šperku</a></p>' +
+    relatedHtml(p);
   $('pdetailOverlay').dataset.pid = safeId(p.id);
+  // při přepnutí na doporučený šperk začít zase nahoře
+  [$('pdetailOverlay'), document.querySelector('.pdetail-box'), $('pdetailInfo')].forEach(el => { if (el) el.scrollTop = 0; });
   $('pdetailOverlay').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -473,12 +498,15 @@ function toggleCart() { $('cartOverlay').classList.toggle('open'); }
 function addToCart(id, btn) {
   const p = findItem(id);
   if (!p) return;
-  closePdetail();
+  // u doporučených šperků zůstane detail otevřený, ať jde přidat víc kusů za sebou
+  const fromRelated = btn.classList.contains('pd-rel-add');
+  if (!fromRelated) closePdetail();
   const existing = cart.find(i => i.id === id);
   if (existing) existing.qty = Math.min(10, existing.qty + 1);
   else cart.push({ id, qty:1 });
   cartChanged();
   showNotification(p.name + ' je v košíku');
+  if (fromRelated) { btn.textContent = '✓ V košíku'; setTimeout(() => { btn.textContent = 'Do košíku'; }, 1800); }
   if (btn.classList.contains('product-add')) { btn.classList.add('added'); setTimeout(() => btn.classList.remove('added'), 1200); }
 }
 function changeQty(i, d) {
