@@ -161,7 +161,7 @@ function render(inv, qrPng) {
       lines.slice(1).filter(Boolean).forEach(t => { doc.text(t, x, yy, { width: 230 }); yy = doc.y + 1; });
       return yy;
     };
-    const sellerLines = [s.name, s.street, `${s.zip} ${s.city}`, s.country, 'IČO: ' + s.ico, 'Nejsem plátce DPH.', s.register, s.email, s.web].filter(Boolean);
+    const sellerLines = [s.name, s.street, `${s.zip} ${s.city}`, s.country, 'IČO: ' + s.ico, 'Nejsem plátce DPH.', s.register, s.phone && 'Tel.: ' + s.phone, s.email, s.web].filter(Boolean);
     const c = inv.customer || {};
     const custLines = [c.name, c.street, [c.zip, c.city].filter(Boolean).join(' '), c.country, c.ico ? 'IČO: ' + c.ico : '', c.dic ? 'DIČ: ' + c.dic : '', c.email];
     const y1 = box(L, 124, 'Dodavatel', sellerLines);

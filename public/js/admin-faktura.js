@@ -87,7 +87,7 @@ function render(f) {
 
     <footer class="foot">
       <span>Dodavatel není plátcem DPH. Vystavila ${esc(s.name)}.</span>
-      <span>${lines([s.web, s.email])}</span>
+      <span>${lines([s.phone, s.web, s.email])}</span>
     </footer>`;
   $('barMsg').textContent = f.storno ? `Faktura č. ${f.number} je stornovaná.` : `Faktura č. ${f.number}`;
   $('printBtn').disabled = false;

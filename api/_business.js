@@ -7,6 +7,7 @@ const SELLER = {
   city: 'Křivoklát',
   country: 'Česká republika',
   ico: '47055723',
+  phone: '+420 605 552 223',
   vatPayer: false,
   register: 'Fyzická osoba podnikající podle živnostenského zákona',
 };
