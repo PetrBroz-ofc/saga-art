@@ -15,6 +15,7 @@ const HANDLERS = {
   upload: require('./_h/upload'),
   backup: require('./_h/backup'),
   pearls: require('./_h/pearls'),
+  blog: require('./_h/blogadmin'),
 };
 
 module.exports = async function handler(req, res) {

@@ -252,6 +252,14 @@
       const a = acc.find(x => x.id === id);
       return { account: clone(a), entries: clone(a.entries), history: a.orders ? [{ number: '2611050002', date: '2026-11-05T10:00:00Z', status: 'Odesláno', total: 1598, lines: [{ name: 'Charlotte náramek', qty: 2, price: 799 }] }] : [] };
     }
+    if (path === '/api/blog-admin') {
+      const posts = window.__demoPosts ||= [{ slug: 'jak-pecovat-o-perly', title: 'Jak pečovat o pravé perly', excerpt: 'Pár rad, aby perlám vydržel lesk.', body: 'Perly chraňte před parfémem.', image: '', status: 'published', publishedAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' }];
+      if (method === 'GET') return clone(posts);
+      if (method === 'POST') { posts.unshift({ ...body, publishedAt: body.status === 'published' ? new Date().toISOString() : '', updatedAt: new Date().toISOString() }); return { ok: true, slug: body.slug, indexed: true }; }
+      const p = posts.find(x => x.slug === body.slug);
+      if (method === 'DELETE') { posts.splice(posts.indexOf(p), 1); return { ok: true }; }
+      Object.assign(p, body); return { ok: true, indexed: true };
+    }
     if (path === '/api/upload-sign') throw new Error('v ukázce se fotky nenahrávají');
 
     if (path === '/api/products') {

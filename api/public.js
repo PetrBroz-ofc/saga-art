@@ -12,6 +12,8 @@ const HANDLERS = {
   coupon: require('./_h/coupon'),
   reviews: require('./_h/reviews'),
   ucet: require('./_h/ucet'),
+  blog: require('./_h/blog'),
+  listing: require('./_h/listing'),
   reviewphoto: require('./_h/reviewphoto'),
   product: require('./_h/productpage'),
   sitemap: require('./_h/sitemap'),

@@ -119,7 +119,7 @@ img { max-width:100%; display:block; }
 .eyebrow { font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:22px; }
 .hero-title { font-family:var(--serif); font-size:clamp(2.7rem,5.2vw,4.6rem); font-weight:400; line-height:1.04; letter-spacing:-.015em; margin-bottom:26px; }
 .hero-title em { font-style:italic; color:var(--accent); }
-.hero-welcome { font-style:italic; font-size:clamp(2.3rem,3.6vw,3.3rem); line-height:1.1; letter-spacing:-.01em; color:var(--accent-dk); margin-bottom:36px; }
+.hero-welcome { font-style:italic; font-size:clamp(1.9rem,2.8vw,2.55rem); line-height:1.1; letter-spacing:-.01em; color:var(--accent-dk); margin-bottom:36px; }
 .hero-desc { font-size:1.08rem; line-height:1.7; color:var(--ink-2); max-width:440px; margin-bottom:36px; }
 .hero-btns { display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
 .hero-media { position:relative; padding-bottom:56px; }
