@@ -330,7 +330,7 @@
   <div class="wrap ship-layout">
     <div>
       <h2 class="section-title" data-cms="shipping-title" data-cms-label="Nadpis" data-cms-group="Doprava">Doprava a&nbsp;balení</h2>
-      <p class="ship-note" data-cms="shipping-note" data-cms-label="Text" data-cms-group="Doprava">Každý šperk pečlivě balím do dárkové krabičky a jako poděkování za váš nákup přikládám hadřík na čištění šperků. Objednávku odesílám po přijetí platby.<span data-rule-block="free"> Doprava Zásilkovnou je od <span data-rule="free-from">1&nbsp;490</span>&nbsp;Kč zdarma.</span></p>
+      <p class="ship-note" data-cms="shipping-note" data-cms-label="Text" data-cms-group="Doprava">Každý šperk pečlivě balím do dárkové krabičky a jako poděkování za váš nákup přikládám hadřík na čištění šperků. Objednávku odesílám po přijetí platby.<span data-rule-block="free"> Doprava Zásilkovnou je od <span data-rule="free-from">500</span>&nbsp;Kč zdarma.</span></p>
     </div>
     <div class="ship-grid" id="shipGrid"></div>
   </div>
@@ -408,7 +408,7 @@
     <div class="footer-brand">
       <a href="#" class="nav-logo" data-cms-logo>Sága <em>Art</em></a>
       <p class="footer-desc" data-cms="footer-desc" data-cms-label="Krátký popis" data-cms-group="Patička">Ručně vyráběné šperky z pravých říčních perel, přírodních minerálů a nerezové oceli.</p>
-      <p class="footer-meta" data-cms="footer-meta" data-cms-label="Platba a doprava (dva řádky)" data-cms-group="Patička" data-cms-multiline>Platba kartou nebo převodem předem<br>Doprava po Česku i na Slovensko od <span data-rule="ship-min">89</span> Kč<span data-rule-block="free">, nad <span data-rule="free-from">1 490</span> Kč zdarma</span></p>
+      <p class="footer-meta" data-cms="footer-meta" data-cms-label="Platba a doprava (dva řádky)" data-cms-group="Patička" data-cms-multiline>Platba převodem předem, i přes QR kód<br>Doprava po Česku i na Slovensko od <span data-rule="ship-min">89</span> Kč<span data-rule-block="free">, nad <span data-rule="free-from">500</span> Kč zdarma</span></p>
     </div>
     <nav class="footer-col" aria-label="Šperky"><h4>Šperky</h4><ul>
       <li><a href="/kategorie/nahrdelniky" data-filter="nahrdelniky">Náhrdelníky</a></li>
@@ -576,14 +576,14 @@
       <h2 class="modal-step-title">Způsob platby</h2>
       <p class="modal-step-sub">Šperk odešlu, jakmile dorazí platba</p>
       <div class="opt-list">
-        <div class="opt" id="pay_card" data-action="selectPayment" data-arg="card">
+        <div class="opt" id="pay_card" hidden data-action="selectPayment" data-arg="card">
           <div class="opt-radio"></div>
           <div class="opt-info"><div class="opt-name">Platební karta online</div><div class="opt-desc">Visa, Mastercard, Apple Pay, Google Pay · zabezpečeno přes Stripe</div></div>
           <div class="opt-price">0 Kč</div>
         </div>
         <div class="opt" id="pay_transfer" data-action="selectPayment" data-arg="transfer">
           <div class="opt-radio"></div>
-          <div class="opt-info"><div class="opt-name">Bankovní převod předem</div><div class="opt-desc">Platební údaje uvidíte po dokončení objednávky a přijdou vám e-mailem</div></div>
+          <div class="opt-info"><div class="opt-name">Bankovní převod předem</div><div class="opt-desc">Po objednání uvidíte QR kód a platební údaje, přijdou vám i e-mailem</div></div>
           <div class="opt-price">0 Kč</div>
         </div>
       </div>

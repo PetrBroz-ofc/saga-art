@@ -34,6 +34,10 @@ module.exports = async function handler(req, res) {
     const name = String(p.name || 'Šperk');
     const desc = String(p.desc || '').replace(/\s+/g, ' ').trim();
     const metaDesc = (desc || `${name}, ručně vyráběný šperk Sága Art.`).slice(0, 155);
+    // dva šperky se stejným názvem by měly stejný titulek, ten novější dostane do titulku pořadí
+    const twins = (await getDb().collection('products').where('name', '==', p.name || '').get()).docs.map(d => d.id).sort();
+    const nth = twins.indexOf(id);
+    const pageTitle = nth > 0 ? `${name}, varianta ${nth + 1}` : name;
     const url = `${SITE_URL}/sperk/${encodeURIComponent(id)}`;
     const inStock = p.inStock !== false;
     // doporučení ze stejné kolekce (jen to, co je skladem), jiný druh šperku dřív, sety nakonec
@@ -71,11 +75,11 @@ module.exports = async function handler(req, res) {
 
     const html = `<!doctype html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(name)} | Sága Art</title>
+<title>${esc(pageTitle)} | Sága Art</title>
 <meta name="description" content="${esc(metaDesc)}">
 <link rel="canonical" href="${esc(url)}">
 <meta property="og:type" content="product"><meta property="og:site_name" content="Sága Art"><meta property="og:locale" content="cs_CZ">
-<meta property="og:title" content="${esc(name)} | Sága Art"><meta property="og:description" content="${esc(metaDesc)}"><meta property="og:url" content="${esc(url)}">
+<meta property="og:title" content="${esc(pageTitle)} | Sága Art"><meta property="og:description" content="${esc(metaDesc)}"><meta property="og:url" content="${esc(url)}">
 ${imgs[0] ? `<meta property="og:image" content="${esc(abs(imgs[0]))}">` : `<meta property="og:image" content="${SITE_URL}/img/og.jpg">`}
 <meta property="product:price:amount" content="${esc(cost.price || 0)}"><meta property="product:price:currency" content="CZK">
 <meta name="twitter:card" content="summary_large_image">

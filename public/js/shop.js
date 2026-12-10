@@ -22,7 +22,7 @@ let SHIPPING = {
 // Dárkové zabalení — jen pro zobrazení, cenu při objednávce určuje server (api/_shop.js)
 let GIFT_WRAP = { name:'Dárkové zabalení', price:59 };
 // Doprava zdarma Zásilkovnou od této částky (zboží + balení po odečtení poukazu); platí server
-let FREE_SHIPPING_FROM = 1490;
+let FREE_SHIPPING_FROM = 500;
 // Dárkové poukazy jako zvláštní položky košíku (cenu stejně ověří server)
 // Pravidla z nastavení v administraci (přijdou z /api/products-public, jinak platí tyto výchozí)
 let SHOP = { vouchers:{ on:true, values:[500, 1000, 1500], months:12 }, payments:{ card:false, transfer:true }, vacation:{ on:false, block:false, message:'' }, giftWrapOn:true };
@@ -966,6 +966,7 @@ function applyRules() {
     if (k === 'v-months') el.textContent = monthsText(SHOP.vouchers.months);
   });
   document.querySelectorAll('[data-rule-block="free"]').forEach(el => { el.hidden = !free; });
+  document.querySelectorAll('[data-rule-block="card"]').forEach(el => { el.hidden = !SHOP.payments.card; });
   // dovolená: pruh nahoře
   const bar = $('vacationBar');
   if (bar) { bar.hidden = !SHOP.vacation.on; bar.textContent = SHOP.vacation.on ? SHOP.vacation.message : ''; }

@@ -12,5 +12,6 @@
       if (k === 'free-from' && free) el.textContent = free.toLocaleString('cs-CZ');
     });
     document.querySelectorAll('[data-rule-block="free"]').forEach(el => { if (free === 0) el.hidden = true; });
+    document.querySelectorAll('[data-rule-block="card"]').forEach(el => { el.hidden = !(d.payments && d.payments.card); });
   }).catch(() => {});
 })();
