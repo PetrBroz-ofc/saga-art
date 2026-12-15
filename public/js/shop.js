@@ -270,8 +270,11 @@ function renderNavMenus() {
   });
 }
 
+// šperk „na objednávku“ není skladem, v nabídce se řadí až za hotové kousky
+const toOrder = p => /na objedn/i.test(p.badge || '');
 const filteredProducts = () => PRODUCTS.filter(p =>
-  (filter.cat === 'vse' || p.cat === filter.cat) && (!filter.collection || p.collection === filter.collection));
+  (filter.cat === 'vse' || p.cat === filter.cat) && (!filter.collection || p.collection === filter.collection))
+  .map((p, i) => [p, i]).sort((a, b) => (toOrder(a[0]) - toOrder(b[0])) || (a[1] - b[1])).map(x => x[0]);
 
 // Sleva: přeškrtnutá je nejnižší cena za 30 dní před slevou (posílá ji server)
 const wasHtml = p => (p.was > p.price ? ' <s class="was"><span class="sr-only">Dříve </span>' + kc(Number(p.was)) + '</s>' : '');
@@ -488,7 +491,10 @@ function freeShipHtml() {
   if (onlyVouchers() || !freeShipOn()) return '';
   const left = freeShipLeft();
   const pct = Math.min(100, Math.round((1 - left / FREE_SHIPPING_FROM) * 100));
-  const text = left > 0 ? `Do dopravy zdarma vám zbývá <b>${kc(left)}</b>.` : 'Doprava Zásilkovnou je zdarma.';
+  const usual = SHIPPING.zasilkovna && Number.isInteger(SHIPPING.zasilkovna.price) ? ` Běžná cena je ${kc(SHIPPING.zasilkovna.price)}.` : '';
+  const rule = `Zásilkovna zdarma při nákupu nad <b>${kc(FREE_SHIPPING_FROM)}</b>.${usual}`;
+  const state = left > 0 ? `Do dopravy zdarma vám zbývá <b>${kc(left)}</b>.` : 'Zásilkovnu máte zdarma.';
+  const text = `${rule}<br>${state}`;
   return `<div class="free-ship-text">${text}</div><div class="free-ship-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>`;
 }
 const getCartSubtotal = () => cartLines().reduce((s, l) => s + l.p.price * l.qty, 0);
@@ -516,6 +522,14 @@ function changeQty(i, d) {
 }
 function removeFromCart(i) { cart.splice(i, 1); cartChanged(); }
 function cartChanged() { save('sa_cart', cart); renderCart(); }
+// Stejný web může být otevřený ve více kartách: košík i zabalení se vždy vezmou z uloženého stavu
+function syncCartFromStorage() {
+  cart = load('sa_cart', [])
+    .filter(i => i && typeof i.id === 'string' && Number.isInteger(i.qty) && i.qty > 0)
+    .map(i => ({ id: safeId(i.id), qty: Math.min(10, i.qty) }));
+  giftWrap = load('sa_wrap', false) === true;
+}
+window.addEventListener('storage', e => { if (e.key === 'sa_cart' || e.key === 'sa_wrap') { syncCartFromStorage(); renderCart(); } });
 
 function renderCart() {
   // šperky, které už nejsou v nabídce, z košíku zmizí
@@ -552,6 +566,11 @@ function renderCart() {
   $('f_wrap2').checked = giftWrap;
   $('wrapMsgWrap2').hidden = !(canWrap && giftWrap);
   $('wrapPriceLabel2').textContent = '+ ' + kc(GIFT_WRAP.price);
+  const note = $('cartShipNote');
+  if (note) {
+    note.hidden = !canWrap;
+    note.textContent = 'Šperky skladem odesíláme do 5 pracovních dnů od přijetí platby.' + (lines.some(l => toOrder(l.p)) ? ' U šperku na objednávku platí termín, na kterém se domluvíme.' : '');
+  }
   $('cartFreeShip').innerHTML = freeShipHtml();
   $('cartFreeShip').hidden = !canWrap || !freeShipOn();
   $('cartShipRow').hidden = !canWrap;
@@ -622,9 +641,10 @@ const shipPriceFor = key => {
 const shipPrice = () => selectedShipping ? shipPriceFor(selectedShipping) : 0;
 
 function startCheckout() {
-  if (!cartLines().length) return;
+  syncCartFromStorage();
+  if (!cartLines().length) { renderCart(); showNotification('Košík je prázdný, přidejte nejdřív šperk.'); return; }
   if (SHOP.vacation.on && SHOP.vacation.block) { showNotification(SHOP.vacation.message || 'Obchod je teď zavřený.'); return; }
-  toggleCart();
+  $('cartOverlay').classList.remove('open');
   $('checkoutModal').classList.add('open');
   goToStep(1);
   const pick = $('pearlPick');
@@ -842,7 +862,7 @@ function showNotification(msg) {
 function renderShipGrid() {
   $('shipGrid').innerHTML = Object.entries(SHIPPING).filter(([, s]) => !s.voucherOnly).map(([key, s]) => `
     <div class="ship-card"><div class="ship-flag">${s.country === 'SK' ? 'Slovensko' : 'Česká republika'}</div>
-    <h3>${esc(s.name)}</h3><p>${esc(SHIP_META[key]?.desc || '')}</p><span class="ship-price">${kc(s.price)}${s.freeFrom && freeShipOn() ? ` <small>zdarma od ${kc(FREE_SHIPPING_FROM)}</small>` : ''}</span></div>`).join('');
+    <h3>${esc(s.name)}</h3><p>${esc(SHIP_META[key]?.desc || '')}</p><span class="ship-price">${kc(s.price)}${s.freeFrom && freeShipOn() ? ` <small>zdarma při nákupu nad ${kc(FREE_SHIPPING_FROM)}</small>` : ''}</span></div>`).join('');
 }
 
 // ═══════════════════════════════════════

@@ -104,7 +104,7 @@ ${imgs[0] ? `<meta property="og:image" content="${esc(abs(imgs[0]))}">` : `<meta
     ${desc ? `<p class="pp-desc">${esc(desc)}</p>` : ''}
     ${props.length ? `<dl class="pp-props">${props.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     ${inStock ? `<a class="btn-primary" href="/?produkt=${encodeURIComponent(id)}">Koupit v e-shopu</a>` : '<p class="pp-sold">Tenhle šperk je prodaný. Podobný ráda vytvořím na míru.</p>'}
-    <p class="pp-ship">Doprava Zásilkovnou od ${esc(Math.min(...Object.values(require('../_rules').SHIPPING).filter(x => !x.voucherOnly && !x.off).map(x => x.price)))} Kč${RULES.freeFrom > 0 ? `, nad ${esc(kc(RULES.freeFrom))} zdarma` : ''}. Každý šperk dostanete v dárkové krabičce.</p>
+    <p class="pp-ship">${RULES.freeFrom > 0 ? `Zásilkovna zdarma při nákupu nad ${esc(kc(RULES.freeFrom))}. Běžná cena je` : 'Doprava od'} ${esc(Math.min(...Object.values(require('../_rules').SHIPPING).filter(x => !x.voucherOnly && !x.off).map(x => x.price)))} Kč. Každý šperk dostanete v dárkové krabičce.</p>
   </div>
   ${relatedHtml}
 </main>

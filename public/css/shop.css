@@ -1045,3 +1045,6 @@ s.was { color:var(--ink-3); font-weight:400; font-size:.82em; margin-left:4px; w
 .pd-rel-price.is-sale { color:#a8324a; }
 .pd-rel-add { margin-top:auto; min-height:40px; border:1px solid var(--line); border-radius:999px; background:var(--paper, #fff); font:inherit; font-size:.86rem; color:var(--ink); cursor:pointer; transition:background .2s, color .2s, border-color .2s; }
 .pd-rel-add:hover { background:var(--ink); border-color:var(--ink); color:#fff; }
+
+.stock-note { margin:-6px 0 18px; font-size:1rem; color:var(--text-light); line-height:1.6; }
+.cart-ship-note { margin:0 0 12px; font-size:.84rem; color:var(--text-light); line-height:1.5; }

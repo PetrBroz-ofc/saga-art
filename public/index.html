@@ -316,6 +316,7 @@
         <button class="filter-tab" data-cat="soupravy">Sety</button>
       </div>
     </div>
+    <p class="stock-note" data-cms="stock-note" data-cms-label="Lhůta odeslání pod nadpisem" data-cms-group="Šperky">Šperky skladem odesíláme do 5 pracovních dnů od přijetí platby.</p>
     <p class="filter-info" id="filterInfo" hidden></p>
     <div class="products-grid" id="productsGrid"></div>
     <div class="load-more-wrap">
@@ -330,7 +331,7 @@
   <div class="wrap ship-layout">
     <div>
       <h2 class="section-title" data-cms="shipping-title" data-cms-label="Nadpis" data-cms-group="Doprava">Doprava a&nbsp;balení</h2>
-      <p class="ship-note" data-cms="shipping-note" data-cms-label="Text" data-cms-group="Doprava">Každý šperk pečlivě balím do dárkové krabičky a jako poděkování za váš nákup přikládám hadřík na čištění šperků. Objednávku odesílám po přijetí platby.<span data-rule-block="free"> Doprava Zásilkovnou je od <span data-rule="free-from">500</span>&nbsp;Kč zdarma.</span></p>
+      <p class="ship-note" data-cms="shipping-note" data-cms-label="Text" data-cms-group="Doprava">Každý šperk pečlivě balím do dárkové krabičky a jako poděkování za váš nákup přikládám hadřík na čištění šperků. Objednávku odesílám po přijetí platby.<span data-rule-block="free"> Zásilkovna zdarma při nákupu nad <span data-rule="free-from">500</span>&nbsp;Kč. Běžná cena je <span data-rule="ship-min">89</span>&nbsp;Kč.</span></p>
     </div>
     <div class="ship-grid" id="shipGrid"></div>
   </div>
@@ -408,7 +409,7 @@
     <div class="footer-brand">
       <a href="#" class="nav-logo" data-cms-logo>Sága <em>Art</em></a>
       <p class="footer-desc" data-cms="footer-desc" data-cms-label="Krátký popis" data-cms-group="Patička">Ručně vyráběné šperky z pravých říčních perel, přírodních minerálů a nerezové oceli.</p>
-      <p class="footer-meta" data-cms="footer-meta" data-cms-label="Platba a doprava (dva řádky)" data-cms-group="Patička" data-cms-multiline>Platba převodem předem, i přes QR kód<br>Doprava po Česku i na Slovensko od <span data-rule="ship-min">89</span> Kč<span data-rule-block="free">, nad <span data-rule="free-from">500</span> Kč zdarma</span></p>
+      <p class="footer-meta" data-cms="footer-meta" data-cms-label="Platba a doprava (dva řádky)" data-cms-group="Patička" data-cms-multiline>Platba převodem předem, i přes QR kód<br>Doprava po Česku i na Slovensko od <span data-rule="ship-min">89</span> Kč<span data-rule-block="free">, Zásilkovna zdarma při nákupu nad <span data-rule="free-from">500</span> Kč</span></p>
     </div>
     <nav class="footer-col" aria-label="Šperky"><h4>Šperky</h4><ul>
       <li><a href="/kategorie/nahrdelniky" data-filter="nahrdelniky">Náhrdelníky</a></li>
@@ -475,6 +476,7 @@
             </div>
           </div>
           <div class="free-ship" id="cartFreeShip" hidden></div>
+          <p class="cart-ship-note" id="cartShipNote" hidden></p>
           <div class="cart-summary-row"><span>Mezisoučet</span><span id="cartSubtotal">0 Kč</span></div>
           <div class="cart-summary-row" id="cartShipRow"><span>Doprava</span><span>od 89 Kč</span></div>
           <div class="cart-total-row"><span id="cartTotalLabel">Celkem bez dopravy</span><span id="cartTotal">0 Kč</span></div>
