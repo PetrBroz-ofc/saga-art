@@ -11,6 +11,7 @@ const CATS = {
   nausnice: { one: 'Náušnice', title: 'Náušnice z pravých říčních perel', lead: 'Ručně vyráběné náušnice z pravých říčních perel, minerálů a nerezové oceli. Od drobných na každý den po výraznější kousky.' },
   naramky: { one: 'Náramky', title: 'Náramky z perel a přírodních minerálů', lead: 'Ručně vyráběné náramky z pravých říčních perel, minerálů, japonských korálků MIYUKI a nerezové oceli.' },
   prstynky: { one: 'Prstýnky', title: 'Prstýnky ručně vyráběné', lead: 'Ručně vyráběné prstýnky z pravých perel, minerálů a korálků.' },
+  privesky: { one: 'Přívěsky', title: 'Přívěsky ručně vyráběné', lead: 'Ručně vyráběné přívěsky z pravých perel, minerálů a nerezové oceli.' },
   soupravy: { one: 'Sety', title: 'Sety šperků z perel a minerálů', lead: 'Sety, ve kterých k sobě náhrdelník, náramek a náušnice ladí. Ručně vyráběné z pravých říčních perel a minerálů.' },
 };
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

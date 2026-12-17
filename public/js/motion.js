@@ -124,7 +124,6 @@
     // ── Prvky, které dokresluje shop.js (kolekce, šperky, doprava): animují se i po filtrování ──
     const groups = [
       { sel: '.cat-card', vars: { x: 80, autoAlpha: 0 } },
-      { sel: '.product-card', vars: { y: 60, autoAlpha: 0 } },
       { sel: '.ship-grid > *', vars: { y: 30, autoAlpha: 0 } },
     ];
     function bindNew() {
