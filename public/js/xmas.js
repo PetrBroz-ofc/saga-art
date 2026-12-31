@@ -1,6 +1,6 @@
 'use strict';
 // Vánoční výzdoba: sníh s hloubkou, teplá rozostřená světla v sekci „Vánoce“ a odpočet do Štědrého dne.
-// Ukazuje se sama od 15. 11. do 6. 1. a jde vypnout v administraci (Vzhled → Akce).
+// Ukazuje se sama od 15. 11. do 26. 12. a jde vypnout v administraci (Vzhled → Akce).
 // theme.js nastaví <html data-xmas="off">, když ji majitelka vypnula.
 
 (() => {
@@ -15,7 +15,7 @@
       .formatToParts(new Date()).map(x => [x.type, Number(x.value)]));
     return { y: p.year, m: p.month, d: p.day };
   }
-  const inSeason = t => (t.m === 11 && t.d >= 15) || t.m === 12 || (t.m === 1 && t.d <= 6);
+  const inSeason = t => (t.m === 11 && t.d >= 15) || (t.m === 12 && t.d <= 26);
 
   function countdownText(t) {
     if (t.m === 1 || (t.m === 12 && t.d > 24)) return 'Krásné svátky a šťastný nový rok.';
